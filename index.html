@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HALO Handoff</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e0c0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HALO">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: clear first. A tired crew member understands the state in 5 seconds, in their own language.
+IDEA: a night-shift handoff board: what's broken, what's left, where things are.
+PICTURE: the crew's own photos carry the screen; color only means status.
+COLOUR/TYPE: near-black, bone, oxblood brand, red/amber/olive status. Rubik + Noto Sans Georgian.
+LAYOUT: one column, two tabs (Status / Where is it), big buttons at the bottom.
+*/
+:root{--bg:#0e0c0c;--panel:#181415;--panel2:#241e1f;--line:#332a2b;--text:#f4eee5;--muted:#a69b93;--brand:#8c1a2c;--btn:#f4eee5;--btn-text:#0e0c0c;
+  --bad:#f0445a;--open:#f0a93c;--ok:#a9b84f;color-scheme:dark;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f4efe8;--panel:#fff;--panel2:#ece5db;--line:#ddd2c4;--text:#161010;--muted:#62574f;--btn:#161010;--btn-text:#f4efe8;--bad:#c81d35;--open:#a96500;--ok:#56681a;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f4efe8;--panel:#fff;--panel2:#ece5db;--line:#ddd2c4;--text:#161010;--muted:#62574f;--btn:#161010;--btn-text:#f4efe8;--bad:#c81d35;--open:#a96500;--ok:#56681a;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0e0c0c;--panel:#181415;--panel2:#241e1f;--line:#332a2b;--text:#f4eee5;--muted:#a69b93;--btn:#f4eee5;--btn-text:#0e0c0c;--bad:#f0445a;--open:#f0a93c;--ok:#a9b84f;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 Rubik,"Noto Sans Georgian",system-ui,sans-serif;overflow-x:clip}
+::selection{background:var(--brand);color:#fff}
+input,textarea{caret-color:var(--brand)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:600;background:var(--panel2);color:var(--text);transition:background-color .15s,transform .1s}
+button:active{transform:scale(.98)}
+button.primary{background:var(--btn);color:var(--btn-text)}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button:disabled{opacity:.4;cursor:default;transform:none}
+:focus-visible{outline:3px solid var(--open);outline-offset:2px}
+input[type=text],input[type=search],textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:17px}
+textarea{min-height:84px;resize:vertical}
+details summary{cursor:pointer}
+.muted{color:var(--muted);font-size:15px}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.wrap{max-width:640px;margin:0 auto;padding:10px 16px 130px}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+.brand{display:flex;align-items:center;gap:8px;font:700 19px/1 Rubik;letter-spacing:.06em}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent)}
+.bar .sp{flex:1}
+.pill{display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:99px;font-size:15px}
+h1{font:700 30px/1.1 Rubik,"Noto Sans Georgian",sans-serif;margin:4px 0 0;overflow-wrap:anywhere}
+.sub{color:var(--muted);font-size:15px;margin-top:4px}
+
+/* home */
+.latest{display:block;width:100%;text-align:start;margin-top:8px;padding:22px 20px;border-radius:18px;color:#fff;background:linear-gradient(150deg,#8c1a2c,#3a0a12);box-shadow:0 20px 50px -22px rgba(140,26,44,.8)}
+.latest small{display:block;font-size:14px;opacity:.75;font-weight:500}
+.latest b{display:block;font:700 34px/1.1 Rubik,"Noto Sans Georgian",sans-serif;margin:8px 0 14px;overflow-wrap:anywhere}
+.latest span{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:500;border-top:1px solid rgba(255,255,255,.2);padding-top:12px}
+.newrow{display:flex;gap:8px;margin-top:12px}.newrow input{flex:1}
+.h2{font:600 15px Rubik,"Noto Sans Georgian",sans-serif;color:var(--muted);margin:28px 2px 10px}
+.evrow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:8px}
+.evrow b{font-size:19px;font-weight:600}.evrow span{font-size:14px;color:var(--muted);white-space:nowrap}
+.newev{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:16px;font-size:17px}
+.h2 .n{font-weight:400}.h2.today{color:var(--text)}
+.evrow{gap:14px;justify-content:flex-start}.evrow .ic{margin-inline-start:auto;color:var(--muted)}
+.evm{display:flex;flex-direction:column;gap:2px;flex:1}.evm b{font-size:19px;font-weight:600}.evm span{font-size:14px;color:var(--muted);white-space:normal}
+.db{display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;height:58px;border-radius:12px;background:var(--panel2);flex:none;line-height:1}
+.db b{font-size:22px;font-weight:700}.db small{font-size:12px;color:var(--muted);margin-top:3px;text-transform:uppercase}
+.evh{display:flex;align-items:center;gap:14px}.evh .db{background:var(--brand);color:#fff}.evh .db small{color:#fff;opacity:.8}
+.upd{margin-top:10px}
+input[type=date]{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;color:var(--text);color-scheme:inherit}
+.it{transition:background-color .2s}
+.tabs button{transition:background-color .2s,color .2s}
+.gpsb{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;justify-content:center}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:32px 18px;text-align:center;color:var(--muted)}
+
+/* counts */
+.counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.cnt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cnt b{display:block;font:700 40px/1 Rubik;font-variant-numeric:tabular-nums;color:var(--muted)}
+.cnt span{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:15px;font-weight:500;color:var(--muted);overflow-wrap:break-word;line-height:1.2;font-size:14px}
+:lang(ka) .cnt span{font-size:12px;overflow-wrap:anywhere}
+.cnt.urgent.has{background:color-mix(in srgb,var(--bad) 16%,var(--panel));border-color:var(--bad)}.cnt.urgent.has b{color:var(--bad)}
+.cnt.open.has b{color:var(--open)}.cnt.ready.has b{color:var(--ok)}
+.cnt.has span{color:var(--text)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.d-urgent{background:var(--bad)}.d-open{background:var(--open)}.d-ready{background:var(--ok)}
+.headline{margin:14px 2px 0;font-size:17px}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:18px;position:sticky;top:0;z-index:5}
+.tabs button{background:transparent;padding:11px 8px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs button[aria-selected=true]{background:var(--btn);color:var(--btn-text)}
+.tabs em{font-style:normal;font-size:13px;opacity:.7}
+
+/* walk-through */
+.walk{display:flex;align-items:center;gap:14px;width:100%;text-align:start;margin-top:14px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.walk .stack{position:relative;width:58px;height:58px;flex:none}
+.walk .stack img,.walk .stack i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;border:2px solid var(--bad);background:var(--panel2)}
+.walk .stack :first-child{transform:rotate(-8deg) translate(-4px,2px);opacity:.6;border-color:var(--line)}
+.walk b{display:block;font-size:18px}.walk small{color:var(--muted);font-size:14px}
+.walk .ic{margin-inline-start:auto;color:var(--muted)}
+
+/* section + items */
+.sec{display:flex;align-items:center;gap:8px;margin:24px 2px 10px;font:600 17px Rubik,"Noto Sans Georgian",sans-serif}
+.sec .n{color:var(--muted);font-weight:400}
+.sec.urgent{color:var(--bad)}.sec.open{color:var(--open)}
+.it{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:10px}
+.it.urgent{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}
+.it.ready{opacity:.65}
+.it-ph{width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none;cursor:zoom-in;background:var(--panel2)}
+.it-b{flex:1;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--panel2)}
+.chip.urgent{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.chip.open{background:color-mix(in srgb,var(--open) 20%,transparent);color:var(--open)}
+.chip.ready{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.it-t{margin:0;font-size:18px;line-height:1.3;font-weight:500}
+.it-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.it-m{font-size:13px;color:var(--muted)}
+.fix{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;font-size:15px;background:color-mix(in srgb,var(--ok) 18%,var(--panel2));color:var(--ok);flex:none}
+.it.editing{display:block}
+.seg{display:flex;gap:6px}.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 4px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btn-text)}
+.it.editing textarea{margin-top:10px;min-height:70px}
+.erow{display:flex;gap:8px;margin-top:10px}.erow button{padding:10px 16px}
+.togdone{width:100%;margin:18px 0 10px}
+.hist{margin-top:24px}.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}.hrow button{padding:6px 12px;font-size:14px}
+
+/* where */
+.search{position:relative;margin-top:16px}
+.search .ic{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{padding-inline-start:44px}
+.room{display:flex;align-items:center;gap:8px;margin:22px 2px 10px;font:600 17px Rubik,"Noto Sans Georgian",sans-serif}
+.room .ic{color:var(--muted)}.room .n{color:var(--muted);font-weight:400}
+.sp-it{display:flex;gap:12px;align-items:center;width:100%;text-align:start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px;font-weight:400}
+.sp-it img,.sp-it i{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none;background:var(--panel2)}
+.sp-it b{display:block;font-size:18px;font-weight:600}
+.sp-it small{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+.sp-it .m{font-size:13px;color:var(--muted);margin-top:4px;display:block}
+mark{background:color-mix(in srgb,var(--open) 40%,transparent);color:inherit;border-radius:3px}
+
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:20}
+.dock button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:640px;margin:0 auto;min-height:60px;font-size:19px;border-radius:16px}
+.dock .ic{width:24px;height:24px}
+
+/* compose + spot */
+.snap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;min-height:170px;border-radius:18px;cursor:pointer;margin-top:14px;color:#fff;background:linear-gradient(150deg,#8c1a2c,#3a0a12);font-size:21px;font-weight:600}
+.snap .ic{width:40px;height:40px;stroke-width:1.6}
+.snap small{font-size:14px;font-weight:400;opacity:.75}
+.snap input,.alt input{display:none}
+.snap.has{min-height:0;padding:0;overflow:hidden;background:var(--panel2)}
+.snap.has img{width:100%;max-height:300px;object-fit:cover;display:block}
+.alt{display:flex;justify-content:center;gap:14px;margin-top:12px;color:var(--muted);font-size:16px}.alt label{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.hint{color:var(--muted);font-size:15px;margin:16px 2px 10px}
+.hint.warn{color:var(--open);font-weight:500}
+.pcard{display:flex;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}
+.pcard>img{width:96px;height:96px;object-fit:cover;border-radius:12px;flex:none;cursor:zoom-in}
+.pc-body{flex:1;display:flex;flex-direction:column;gap:8px}
+.dots{display:flex;gap:6px;align-items:center}
+.d{display:flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 10px;border-radius:99px;background:var(--panel2);border:2px solid transparent;font-size:13px;opacity:.55}
+.d[aria-pressed=true]{opacity:1;border-color:var(--text)}
+.ib{display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;background:var(--panel2)}
+.ib.rm{background:transparent;color:var(--muted)}
+.pcard textarea{min-height:44px;padding:10px;font-size:16px}
+.lbl{display:block;font-weight:600;margin:18px 2px 8px}
+.rooms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rooms button{padding:8px 12px;border-radius:99px;font-size:15px;font-weight:500}
+.rooms button[aria-pressed=true]{background:var(--btn);color:var(--btn-text)}
+.banner{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--muted);margin-top:12px}
+.busy{text-align:center;padding:70px 0}
+.spin{width:44px;height:44px;margin:0 auto 18px;border:4px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* stories */
+.story{position:fixed;inset:0;z-index:70;background:#000;color:#fff;display:flex;flex-direction:column}
+.story .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story .bg.none{background:linear-gradient(160deg,#3a0a12,#0e0c0c)}
+.story::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6) 0,transparent 20%,transparent 42%,rgba(0,0,0,.92) 75%);pointer-events:none}
+.st-top{position:relative;z-index:2;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0}
+.bars{display:flex;gap:4px}.bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}.bars i.on{background:#fff}
+.st-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:15px;font-weight:500}
+.st-x{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;padding:0;background:rgba(255,255,255,.16);color:#fff}
+.st-tap{position:absolute;inset:90px 0 230px;z-index:1;display:grid;grid-template-columns:1fr 2fr}
+.st-tap button{background:transparent;border-radius:0}
+.st-body{position:absolute;inset-inline:20px;bottom:calc(120px + env(safe-area-inset-bottom,0px));z-index:2}
+.st-body .chip{font-size:14px;padding:6px 12px}
+.st-body .chip.urgent{background:var(--bad);color:#fff}.st-body .chip.open{background:var(--open);color:#111}
+.st-body h2{font:700 30px/1.15 Rubik,"Noto Sans Georgian",sans-serif;margin:12px 0 8px}
+.st-body p{margin:0;opacity:.75;font-size:15px}
+.st-acts{position:absolute;inset-inline:20px;bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:2;display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.st-acts button{min-height:62px;border-radius:18px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}
+.st-acts .nx{background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(10px)}
+.st-acts .fx{background:var(--ok);color:#111}
+.st-end{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px;background:#0e0c0c}
+.st-end b{font:700 32px Rubik,"Noto Sans Georgian",sans-serif}
+
+/* overlays */
+.toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:90}
+.toast.show{opacity:1}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:80;display:flex;flex-direction:column}
+.z-bar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;color:#fff}
+.z-count{font-size:14px;opacity:.8}
+.z-x{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;padding:0;background:rgba(255,255,255,.16);color:#fff}
+.z-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+.z-stage img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .15s}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:75;display:flex;align-items:flex-end}
+.sheet{width:100%;max-width:640px;max-height:92vh;overflow:auto;margin:0 auto;background:var(--panel);border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.sheet-t{font:700 24px Rubik,"Noto Sans Georgian",sans-serif;margin:2px 2px 6px}
+.sheet img.big{width:100%;border-radius:14px;max-height:50vh;object-fit:cover;cursor:zoom-in}
+.sbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;font-size:18px;border-radius:14px;cursor:pointer}
+label.sbtn{background:var(--ok);color:#111;font-weight:600}
+.langs button{justify-content:space-between;padding:0 18px}
+.langs button[aria-pressed=true]{background:var(--btn);color:var(--btn-text)}
+.mk{position:fixed;inset:0;background:#000;z-index:80;display:flex;flex-direction:column}
+.mk-bar{display:flex;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.mk-b{padding:10px 16px;background:rgba(255,255,255,.14);color:#fff}
+.mk-b.primary{background:var(--bad);color:#fff}
+.mk-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mk-stage canvas{max-width:100%;max-height:100%;touch-action:none}
+.mk-hint{color:#fff;opacity:.7;text-align:center;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));font-size:15px}
+.photos{display:grid;gap:8px;margin-top:12px}.photos img{width:100%;border-radius:12px;display:block}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><button class="ghost pill" id="back" hidden></button><div class="brand" id="brand"><i></i>HALO</div><span class="sp"></span><button class="ghost pill" id="langBtn"></button></div>
+  <div id="view"><p class="muted">…</p></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="shim.js"></script>
+<script>
+{
+/* ---------- languages ---------- */
+const LANGS={
+en:{gps:"GPS",gpsOk:"Location saved (±{n} m)",gpsGet:"Save GPS location",gpsWait:"Getting location…",gpsNo:"Location not allowed. Room + photo still saved.",openMap:"Open in Maps",today:"Today",upcoming:"Upcoming",past:"Past",newEvBtn:"New event",evDate:"Event date",changeDate:"Change date",name:"English",dir:"ltr",events:"Events",newEv:"New event name",create:"Create",noEv:"No events yet. Create the first one.",last:"Latest event",open:"Open",back:"Back",copy:"Copy",copied:"Copied",
+ st_urgent:"Problem",st_open:"To do",st_ready:"Done",n_urgent:"Problems",n_open:"To do",n_ready:"Done",sec_urgent:"Fix now",sec_open:"To do",
+ tabStatus:"Status",tabWhere:"Where is it",walk:"Walk through",walkSub:"See each open item, one by one",allDone:"All clear",allDoneSub:"Nothing left open",
+ add:"Add update",addSpot:"Save a location",nothing:"Nothing posted yet. Add the first update.",fixed:"Fixed",next:"Next",close:"Close",
+ doneQ:"Fixed?",snapFix:"Take a photo of the fix",justDone:"Just mark done",cancel:"Cancel",save:"Save",del:"Delete",
+ discardQ:"Discard this update?",discard:"Discard",delItemQ:"Delete this item?",delPostQ:"Delete this update and its photos?",delSpotQ:"Delete this location?",rename:"Rename event",updates:"Updates",items:"items",
+ showDone:"Show done",hideDone:"Hide done",snap:"Take a photo",snapMore:"Add another photo",snapSub:"or pick from the gallery below",gallery:"Gallery",video:"Video",notePh:"Or type a note",post:"Post",photos:"photos",yourName:"Your name",noteOpt:"Note (optional)",whatsWrong:"What's wrong?",
+ hint:"Tap Problem if something is wrong. Words are optional, the AI reads the photo.",hintNo:"For problems and to-dos, add a few words.",
+ search:"Search: case 7, keys, cable…",room:"Room",roomPh:"e.g. Ballroom",item:"What is it?",itemPh:"e.g. Case 7, spare LED panels",spot:"Exactly where?",spotPh:"e.g. behind the stage, left side",spotPhoto:"Photo of the spot",noSpots:"No locations saved yet. Save where you put a case or a box.",noFound:"Nothing found",
+ saving:"Saving…",working:"Reading photos and translating…",posted:"Posted",keepOpen:"Keep this open",markedDone:"Marked done",notSaved:"Not saved",lang:"Language",updated:"Updated",noUpd:"No updates yet",aiOff:"AI is off here. Saving as written.",
+ needPhoto:"Add a photo or a note",needItem:"Write what it is",needRoom:"Pick or type a room",typeName:"Type an event name",drawHint:"Draw on the problem with your finger",undo:"Undo",done:"Done",whereThings:"Where things are",
+ areas:{Audio:"Audio",Lighting:"Lighting","LED/Video":"LED/Video",Power:"Power",Rigging:"Rigging",Stage:"Stage","Storage/Truck":"Storage/Truck",Venue:"Venue",General:"General",Notes:"Notes",Photo:"Photo"}},
+es:{gps:"GPS",gpsOk:"Ubicación guardada (±{n} m)",gpsGet:"Guardar ubicación GPS",gpsWait:"Obteniendo ubicación…",gpsNo:"Ubicación no permitida. Sala + foto se guardan igual.",openMap:"Abrir en Mapas",today:"Hoy",upcoming:"Próximos",past:"Anteriores",newEvBtn:"Nuevo evento",evDate:"Fecha del evento",changeDate:"Cambiar fecha",name:"Español",dir:"ltr",events:"Eventos",newEv:"Nombre del nuevo evento",create:"Crear",noEv:"Todavía no hay eventos. Crea el primero.",last:"Último evento",open:"Abrir",back:"Atrás",copy:"Copiar",copied:"Copiado",
+ st_urgent:"Problema",st_open:"Pendiente",st_ready:"Listo",n_urgent:"Problemas",n_open:"Pendientes",n_ready:"Listos",sec_urgent:"Arreglar ya",sec_open:"Pendiente",
+ tabStatus:"Estado",tabWhere:"Dónde está",walk:"Recorrer",walkSub:"Ve cada punto abierto, uno por uno",allDone:"Todo listo",allDoneSub:"No queda nada abierto",
+ add:"Nueva actualización",addSpot:"Guardar ubicación",nothing:"Todavía no hay nada. Agrega la primera actualización.",fixed:"Arreglado",next:"Siguiente",close:"Cerrar",
+ doneQ:"¿Arreglado?",snapFix:"Toma una foto del arreglo",justDone:"Solo marcar listo",cancel:"Cancelar",save:"Guardar",del:"Borrar",
+ discardQ:"¿Descartar esta actualización?",discard:"Descartar",delItemQ:"¿Borrar este punto?",delPostQ:"¿Borrar esta actualización y sus fotos?",delSpotQ:"¿Borrar esta ubicación?",rename:"Renombrar evento",updates:"Actualizaciones",items:"puntos",
+ showDone:"Ver listos",hideDone:"Ocultar listos",snap:"Tomar foto",snapMore:"Agregar otra foto",snapSub:"o elige de la galería abajo",gallery:"Galería",video:"Video",notePh:"O escribe una nota",post:"Publicar",photos:"fotos",yourName:"Tu nombre",noteOpt:"Nota (opcional)",whatsWrong:"¿Qué está mal?",
+ hint:"Toca Problema si algo está mal. Las palabras son opcionales, la IA lee la foto.",hintNo:"Para problemas y pendientes, agrega unas palabras.",
+ search:"Buscar: caja 7, llaves, cable…",room:"Sala",roomPh:"ej. Ballroom",item:"¿Qué es?",itemPh:"ej. Caja 7, paneles LED de repuesto",spot:"¿Dónde exactamente?",spotPh:"ej. detrás del escenario, lado izquierdo",spotPhoto:"Foto del lugar",noSpots:"Todavía no hay ubicaciones. Guarda dónde dejaste una caja.",noFound:"No se encontró nada",
+ saving:"Guardando…",working:"Leyendo fotos y traduciendo…",posted:"Publicado",keepOpen:"No cierres esta pantalla",markedDone:"Marcado como listo",notSaved:"No se guardó",lang:"Idioma",updated:"Actualizado",noUpd:"Sin actualizaciones",aiOff:"La IA no está disponible aquí. Se guarda tal cual.",
+ needPhoto:"Agrega una foto o una nota",needItem:"Escribe qué es",needRoom:"Elige o escribe una sala",typeName:"Escribe un nombre",drawHint:"Dibuja sobre el problema con el dedo",undo:"Deshacer",done:"Listo",whereThings:"Dónde están las cosas",
+ areas:{Audio:"Audio",Lighting:"Iluminación","LED/Video":"LED/Video",Power:"Energía",Rigging:"Rigging",Stage:"Escenario","Storage/Truck":"Depósito/Camión",Venue:"Lugar",General:"General",Notes:"Notas",Photo:"Foto"}},
+he:{gps:"GPS",gpsOk:"המיקום נשמר (±{n} מ׳)",gpsGet:"שמירת מיקום GPS",gpsWait:"מאתר מיקום…",gpsNo:"אין הרשאת מיקום. חדר + תמונה נשמרים בכל זאת.",openMap:"פתיחה במפות",today:"היום",upcoming:"הבאים",past:"קודמים",newEvBtn:"אירוע חדש",evDate:"תאריך האירוע",changeDate:"שינוי תאריך",name:"עברית",dir:"rtl",events:"אירועים",newEv:"שם אירוע חדש",create:"יצירה",noEv:"אין עדיין אירועים. צור את הראשון.",last:"האירוע האחרון",open:"פתיחה",back:"חזרה",copy:"העתקה",copied:"הועתק",
+ st_urgent:"תקלה",st_open:"לעשות",st_ready:"בוצע",n_urgent:"תקלות",n_open:"לעשות",n_ready:"בוצע",sec_urgent:"לתקן עכשיו",sec_open:"לעשות",
+ tabStatus:"מצב",tabWhere:"איפה זה",walk:"מעבר אחד-אחד",walkSub:"כל פריט פתוח, אחד אחרי השני",allDone:"הכול סגור",allDoneSub:"לא נשאר שום דבר פתוח",
+ add:"עדכון חדש",addSpot:"שמירת מיקום",nothing:"אין עדיין כלום. הוסף את העדכון הראשון.",fixed:"תוקן",next:"הבא",close:"סגירה",
+ doneQ:"תוקן?",snapFix:"צלם את התיקון",justDone:"רק לסמן בוצע",cancel:"ביטול",save:"שמירה",del:"מחיקה",
+ discardQ:"לבטל את העדכון הזה?",discard:"ביטול העדכון",delItemQ:"למחוק את הפריט?",delPostQ:"למחוק את העדכון והתמונות שלו?",delSpotQ:"למחוק את המיקום?",rename:"שינוי שם אירוע",updates:"עדכונים",items:"פריטים",
+ showDone:"הצג מה שבוצע",hideDone:"הסתר מה שבוצע",snap:"צלם תמונה",snapMore:"עוד תמונה",snapSub:"או בחר מהגלריה למטה",gallery:"גלריה",video:"וידאו",notePh:"או כתוב הערה",post:"פרסום",photos:"תמונות",yourName:"השם שלך",noteOpt:"הערה (לא חובה)",whatsWrong:"מה הבעיה?",
+ hint:"לחץ תקלה אם משהו לא בסדר. מילים לא חובה, ה-AI קורא את התמונה.",hintNo:"לתקלות ולמשימות, כתוב כמה מילים.",
+ search:"חיפוש: קייס 7, מפתחות, כבל…",room:"חדר",roomPh:"למשל Ballroom",item:"מה זה?",itemPh:"למשל קייס 7, פאנלים רזרביים",spot:"איפה בדיוק?",spotPh:"למשל מאחורי הבמה, צד שמאל",spotPhoto:"תמונה של המקום",noSpots:"אין עדיין מיקומים. שמור איפה שמת קייס או קופסה.",noFound:"לא נמצא כלום",
+ saving:"שומר…",working:"קורא תמונות ומתרגם…",posted:"פורסם",keepOpen:"השאר את המסך פתוח",markedDone:"סומן בוצע",notSaved:"לא נשמר",lang:"שפה",updated:"עודכן",noUpd:"אין עדכונים",aiOff:"ה-AI כבוי כאן. נשמר כמו שנכתב.",
+ needPhoto:"הוסף תמונה או הערה",needItem:"כתוב מה זה",needRoom:"בחר או כתוב חדר",typeName:"כתוב שם אירוע",drawHint:"סמן את הבעיה עם האצבע",undo:"ביטול",done:"סיום",whereThings:"איפה הדברים",
+ areas:{Audio:"סאונד",Lighting:"תאורה","LED/Video":"LED/וידאו",Power:"חשמל",Rigging:"ריגינג",Stage:"במה","Storage/Truck":"מחסן/משאית",Venue:"אולם",General:"כללי",Notes:"הערות",Photo:"תמונה"}},
+ru:{gps:"GPS",gpsOk:"Местоположение сохранено (±{n} м)",gpsGet:"Сохранить GPS",gpsWait:"Определяю местоположение…",gpsNo:"Доступ к местоположению запрещён. Зал и фото всё равно сохранятся.",openMap:"Открыть на карте",today:"Сегодня",upcoming:"Предстоящие",past:"Прошедшие",newEvBtn:"Новое событие",evDate:"Дата события",changeDate:"Изменить дату",name:"Русский",dir:"ltr",events:"События",newEv:"Название нового события",create:"Создать",noEv:"Событий пока нет. Создайте первое.",last:"Последнее событие",open:"Открыть",back:"Назад",copy:"Копировать",copied:"Скопировано",
+ st_urgent:"Проблема",st_open:"Сделать",st_ready:"Готово",n_urgent:"Проблемы",n_open:"Сделать",n_ready:"Готово",sec_urgent:"Исправить сейчас",sec_open:"Сделать",
+ tabStatus:"Статус",tabWhere:"Где это",walk:"Пройти по пунктам",walkSub:"Каждый открытый пункт по очереди",allDone:"Всё готово",allDoneSub:"Открытых пунктов нет",
+ add:"Новое обновление",addSpot:"Сохранить место",nothing:"Пока ничего нет. Добавьте первое обновление.",fixed:"Исправлено",next:"Далее",close:"Закрыть",
+ doneQ:"Исправлено?",snapFix:"Сфотографировать исправление",justDone:"Просто отметить готово",cancel:"Отмена",save:"Сохранить",del:"Удалить",
+ discardQ:"Отменить это обновление?",discard:"Отменить",delItemQ:"Удалить этот пункт?",delPostQ:"Удалить обновление и его фото?",delSpotQ:"Удалить это место?",rename:"Переименовать событие",updates:"Обновления",items:"пунктов",
+ showDone:"Показать готовое",hideDone:"Скрыть готовое",snap:"Сделать фото",snapMore:"Добавить ещё фото",snapSub:"или выберите из галереи ниже",gallery:"Галерея",video:"Видео",notePh:"Или напишите заметку",post:"Опубликовать",photos:"фото",yourName:"Ваше имя",noteOpt:"Заметка (необязательно)",whatsWrong:"Что не так?",
+ hint:"Нажмите «Проблема», если что-то не так. Слова не обязательны, ИИ читает фото.",hintNo:"Для проблем и задач добавьте пару слов.",
+ search:"Поиск: кейс 7, ключи, кабель…",room:"Зал",roomPh:"напр. Ballroom",item:"Что это?",itemPh:"напр. Кейс 7, запасные LED-панели",spot:"Где именно?",spotPh:"напр. за сценой, слева",spotPhoto:"Фото места",noSpots:"Мест пока нет. Сохраните, куда поставили кейс или коробку.",noFound:"Ничего не найдено",
+ saving:"Сохраняю…",working:"Читаю фото и перевожу…",posted:"Опубликовано",keepOpen:"Не закрывайте экран",markedDone:"Отмечено как готово",notSaved:"Не сохранено",lang:"Язык",updated:"Обновлено",noUpd:"Обновлений нет",aiOff:"ИИ здесь недоступен. Сохраняю как есть.",
+ needPhoto:"Добавьте фото или заметку",needItem:"Напишите, что это",needRoom:"Выберите или введите зал",typeName:"Введите название",drawHint:"Обведите проблему пальцем",undo:"Отменить",done:"Готово",whereThings:"Где что лежит",
+ areas:{Audio:"Звук",Lighting:"Свет","LED/Video":"LED/Видео",Power:"Питание",Rigging:"Риггинг",Stage:"Сцена","Storage/Truck":"Склад/Грузовик",Venue:"Площадка",General:"Общее",Notes:"Заметки",Photo:"Фото"}},
+ka:{gps:"GPS",gpsOk:"მდებარეობა შენახულია (±{n} მ)",gpsGet:"GPS მდებარეობის შენახვა",gpsWait:"ვადგენ მდებარეობას…",gpsNo:"მდებარეობა არ არის ნებადართული. დარბაზი და ფოტო მაინც შეინახება.",openMap:"რუკაზე გახსნა",today:"დღეს",upcoming:"მომავალი",past:"წარსული",newEvBtn:"ახალი ღონისძიება",evDate:"ღონისძიების თარიღი",changeDate:"თარიღის შეცვლა",name:"ქართული",dir:"ltr",events:"ღონისძიებები",newEv:"ახალი ღონისძიების სახელი",create:"შექმნა",noEv:"ღონისძიებები ჯერ არ არის. შექმენით პირველი.",last:"ბოლო ღონისძიება",open:"გახსნა",back:"უკან",copy:"კოპირება",copied:"დაკოპირდა",
+ st_urgent:"პრობლემა",st_open:"გასაკეთებელი",st_ready:"მზადაა",n_urgent:"პრობლემები",n_open:"გასაკეთებელი",n_ready:"მზადაა",sec_urgent:"გამოასწორე ახლა",sec_open:"გასაკეთებელი",
+ tabStatus:"სტატუსი",tabWhere:"სად არის",walk:"სათითაოდ ნახვა",walkSub:"ყველა ღია პუნქტი, სათითაოდ",allDone:"ყველაფერი მზადაა",allDoneSub:"ღია არაფერი დარჩა",
+ add:"ახალი განახლება",addSpot:"ადგილის შენახვა",nothing:"ჯერ არაფერია. დაამატეთ პირველი განახლება.",fixed:"გასწორდა",next:"შემდეგი",close:"დახურვა",
+ doneQ:"გასწორდა?",snapFix:"გადაუღეთ ფოტო შესწორებას",justDone:"უბრალოდ მონიშნეთ მზადაა",cancel:"გაუქმება",save:"შენახვა",del:"წაშლა",
+ discardQ:"გავაუქმოთ ეს განახლება?",discard:"გაუქმება",delItemQ:"წავშალოთ ეს პუნქტი?",delPostQ:"წავშალოთ განახლება და ფოტოები?",delSpotQ:"წავშალოთ ეს ადგილი?",rename:"სახელის შეცვლა",updates:"განახლებები",items:"პუნქტი",
+ showDone:"მზადის ჩვენება",hideDone:"მზადის დამალვა",snap:"ფოტოს გადაღება",snapMore:"კიდევ ერთი ფოტო",snapSub:"ან აირჩიეთ გალერეიდან ქვემოთ",gallery:"გალერეა",video:"ვიდეო",notePh:"ან დაწერეთ შენიშვნა",post:"გამოქვეყნება",photos:"ფოტო",yourName:"თქვენი სახელი",noteOpt:"შენიშვნა (არასავალდებულო)",whatsWrong:"რა არის პრობლემა?",
+ hint:"თუ რამე არასწორია, დააჭირეთ „პრობლემა“. სიტყვები არასავალდებულოა, AI კითხულობს ფოტოს.",hintNo:"პრობლემებისთვის და დავალებებისთვის დაწერეთ რამდენიმე სიტყვა.",
+ search:"ძებნა: ყუთი 7, გასაღებები, კაბელი…",room:"დარბაზი",roomPh:"მაგ. Ballroom",item:"რა არის?",itemPh:"მაგ. ყუთი 7, სათადარიგო LED პანელები",spot:"ზუსტად სად?",spotPh:"მაგ. სცენის უკან, მარცხნივ",spotPhoto:"ადგილის ფოტო",noSpots:"ადგილები ჯერ არ არის. შეინახეთ სად დადეთ ყუთი.",noFound:"ვერაფერი მოიძებნა",
+ saving:"ინახება…",working:"ვკითხულობ ფოტოებს და ვთარგმნი…",posted:"გამოქვეყნდა",keepOpen:"ეკრანი ღია დატოვეთ",markedDone:"მონიშნულია მზადაა",notSaved:"ვერ შეინახა",lang:"ენა",updated:"განახლდა",noUpd:"განახლებები არ არის",aiOff:"AI აქ გამორთულია. ინახება როგორც დაწერილია.",
+ needPhoto:"დაამატეთ ფოტო ან შენიშვნა",needItem:"დაწერეთ რა არის",needRoom:"აირჩიეთ ან ჩაწერეთ დარბაზი",typeName:"ჩაწერეთ სახელი",drawHint:"მონიშნეთ პრობლემა თითით",undo:"დაბრუნება",done:"მზადაა",whereThings:"სად რა არის",
+ areas:{Audio:"ხმა",Lighting:"განათება","LED/Video":"LED/ვიდეო",Power:"ელექტროობა",Rigging:"რიგინგი",Stage:"სცენა","Storage/Truck":"საწყობი/სატვირთო",Venue:"დარბაზი",General:"ზოგადი",Notes:"შენიშვნები",Photo:"ფოტო"}}};
+const CODES=Object.keys(LANGS);
+let L=(()=>{try{const s=localStorage.getItem("halo_lang");if(s&&LANGS[s])return s}catch{} const n=(navigator.language||"en").slice(0,2);return LANGS[n]?n:(n==="iw"?"he":"en")})();
+const t=k=>LANGS[L][k]??LANGS.en[k]??k;
+const area=a=>LANGS[L].areas[a]||a||"";
+const tx=(m,fb)=>(m&&typeof m==="object"&&m[L])||fb||"";
+function applyLang(){document.documentElement.lang=L;document.documentElement.dir=LANGS[L].dir;}
+applyLang();
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const view=$("view"), back=$("back");
+let db=null, sample=null, imgMax=0, vision=null;
+let events=[], legacy=[], screen="home", tab="status";
+let ev=null, posts=[], spots=[], unsub=[];
+let photoCache={}, spotPhoto={};
+let draft=null, sdraft=null, legacyId=null;
+let busy=false, progress="", editing=null, showDone=false, loading=false, zoomClose=null, legacyPhotos=[], q="";
+const ST=["urgent","open","ready"];
+const ORDER={urgent:0,open:1,ready:2};
+const dot=k=>`<span class="dot d-${k}"></span>`;
+const IC={camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',check:'<path d="M20 6 9 17l-5-5"/>',pen:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',back:'<path d="M19 12H5M11 18l-6-6 6-6"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',play:'<path d="M7 4v16l13-8z"/>',door:'<path d="M3 21h18M6 21V3h12v18"/><path d="M14 12h.01"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const ic=(n,c="")=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const ok=s=>ST.includes(s);
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2800)}
+function when(ts){try{return new Date(ts).toLocaleString(L,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch{return""}}
+const iso=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const evDate=e=>e.date||iso(e.createdAt||e.updatedAt||Date.now());
+function dayLabel(d){try{return new Date(d+"T12:00").toLocaleDateString(L,{weekday:"short",day:"numeric",month:"short"})}catch{return d}}
+function dateBox(d){const x=new Date(d+"T12:00");return `<span class="db"><b>${x.getDate()}</b><small>${x.toLocaleDateString(L,{month:"short"})}</small></span>`}
+const AGO={en:["just now","{n} min ago","{n} h ago"],es:["ahora","hace {n} min","hace {n} h"],he:["עכשיו","לפני {n} דק׳","לפני {n} שע׳"],ru:["только что","{n} мин назад","{n} ч назад"],ka:["ახლახან","{n} წუთის წინ","{n} საათის წინ"]};
+function ago(ts){const a=AGO[L]||AGO.en,m=Math.round((Date.now()-ts)/60000);if(m<1)return a[0];if(m<60)return a[1].replace("{n}",m);const h=Math.round(m/60);if(h<24)return a[2].replace("{n}",h);return when(ts)}
+function clean(s){s=String(s||"").trim();return /no (details|description)|insufficient|not provided|no info|unidentified|unclear|needs review|see photo|photo #|confirm what/i.test(s)?"":s}
+function myName(){try{return localStorage.getItem("halo_name")||""}catch{return""}}
+function pad(n){return "p"+String(n).padStart(3,"0")}
+function clone(o){return JSON.parse(JSON.stringify(o))}
+window.addEventListener("error",e=>toast("Error: "+(e.message||"unknown")));
+window.addEventListener("unhandledrejection",e=>toast("Error: "+(e.reason?.message||e.reason?.code||"unknown")));
+
+async function init(){
+  if(!window.claude){view.innerHTML='<div class="empty">Setup needed: add the keys in config.js.</div>';return}
+  db=await claude.use("db");
+  claude.use("sample").then(async s=>{sample=s; if(s){const l=await s.limits().catch(()=>null); imgMax=l?.images?.maxCount||0;} vision=!!(s&&imgMax); if(screen==="new")render();});
+  if(!db){view.innerHTML='<div class="empty">Saving isn\'t available in this view.</div>';return}
+  db.collection("events").orderBy("updatedAt","desc").limit(60).onSnapshot(s=>{events=s.docs.map(d=>({id:d.id,...d.data()})); if(screen==="home")render(); if(ev){const f=events.find(e=>e.id===ev.id); if(f) ev=f;}});
+  db.collection("reports").orderBy("ts","desc").limit(30).onSnapshot(s=>{legacy=s.docs.map(d=>({id:d.id,...d.data()})); if(screen==="home")render();});
+  render();
+}
+
+$("langBtn").onclick=()=>{
+  const o=sheet(`<div class="sheet-t">${ic("globe")} ${t("lang")}</div><div class="langs" style="display:flex;flex-direction:column;gap:8px">${CODES.map(c=>`<button class="sbtn" data-l="${c}" aria-pressed="${c===L}"><span>${LANGS[c].name}</span><span class="muted">${c.toUpperCase()}</span></button>`).join("")}</div>`);
+  o.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem("halo_lang",L)}catch{};applyLang();o.remove();render();});
+};
+back.onclick=async()=>{ if(busy) return;
+  if(screen==="new"){ if((draft.photos.length||draft.text.trim())&&!await ask(t("discardQ"),t("discard"))) return; screen="event"; }
+  else if(screen==="spot"){ screen="event"; tab="where"; }
+  else if(screen==="event"||screen==="legacy"){ unsub.forEach(f=>f&&f()); unsub=[]; ev=null; screen="home"; }
+  render(); window.scrollTo(0,0); };
+
+function render(){ try{
+  back.hidden = screen==="home";
+  back.innerHTML=ic("back","flip")+t("back");
+  $("brand").hidden = screen!=="home";
+  $("langBtn").innerHTML=ic("globe")+L.toUpperCase();
+  ({home,event:eventView,new:compose,spot:spotForm,legacy:legacyView})[screen]();
+ }catch(e){ view.innerHTML='<div class="empty">'+esc(e.message)+'</div>'; } }
+
+/* ---------- HOME ---------- */
+function home(){
+  const today=iso(Date.now());
+  const T=events.filter(e=>evDate(e)===today), U=events.filter(e=>evDate(e)>today).sort((a,b)=>evDate(a).localeCompare(evDate(b))), P=events.filter(e=>evDate(e)<today).sort((a,b)=>evDate(b).localeCompare(evDate(a))||b.updatedAt-a.updatedAt);
+  const row=e=>`<button class="evrow" data-ev="${esc(e.id)}">${dateBox(evDate(e))}<span class="evm"><b>${esc(e.name)}</b><span>${dayLabel(evDate(e))} · ${t("updated")} ${ago(e.updatedAt)}</span></span>${ic("arrow","flip")}</button>`;
+  const grp=(title,list,cls="")=>list.length?`<div class="h2 ${cls}">${title} <span class="n">${list.length}</span></div>${list.map(row).join("")}`:"";
+  view.innerHTML=`<h1>${t("events")}</h1>
+    <button class="primary newev" id="newEv">${ic("plus")}${t("newEvBtn")}</button>
+    ${!events.length?`<div class="empty" style="margin-top:16px">${t("noEv")}</div>`:""}
+    ${grp(t("today"),T,"today")}${grp(t("upcoming"),U)}${grp(t("past"),P)}
+    ${legacy.length?`<details style="margin-top:24px"><summary class="muted">Old handoffs (${legacy.length})</summary><div style="margin-top:10px">${legacy.map(r=>`<button class="evrow" data-lg="${esc(r.id)}"><span class="evm"><b>${esc(r.name||"Untitled")}</b><span>${when(r.ts)}</span></span></button>`).join("")}</div></details>`:""}`;
+  $("newEv").onclick=newEventSheet;
+  view.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>openEvent(b.dataset.ev));
+  view.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{legacyId=b.dataset.lg;screen="legacy";render();loadLegacyPhotos();});
+}
+function newEventSheet(){
+  const o=sheet(`<div class="sheet-t">${t("newEvBtn")}</div><input type="text" id="evName" placeholder="${esc(t("newEv"))}" aria-label="${esc(t("newEv"))}">
+    <label class="lbl" for="evD" style="margin:4px 2px 0">${t("evDate")}</label><input type="date" id="evD" value="${iso(Date.now())}">
+    <button class="sbtn primary" data-a="y">${t("create")}</button><button class="sbtn ghost" data-a="n">${t("cancel")}</button>`);
+  o.querySelector("#evName").focus();
+  o.querySelector('[data-a="n"]').onclick=()=>o.remove();
+  o.querySelector('[data-a="y"]').onclick=()=>createEvent(o);
+}
+async function createEvent(o){
+  const name=o.querySelector("#evName").value.trim(), date=o.querySelector("#evD").value||iso(Date.now()); if(!name){toast(t("typeName"));o.querySelector("#evName").focus();return}
+  try{ const ref=db.collection("events").doc(); const now=Date.now(); o.remove();
+    await ref.set({name,date,createdAt:now,updatedAt:now,posts:0}); openEvent(ref.id,{id:ref.id,name,date,createdAt:now,updatedAt:now,posts:0});
+  }catch(e){toast(e.code==="quota_exceeded"?"Out of space. Delete old events.":t("notSaved"))}
+}
+
+/* ---------- EVENT ---------- */
+function openEvent(id,seed){
+  ev=seed||events.find(e=>e.id===id); if(!ev) return;
+  posts=[]; spots=[]; editing=null; showDone=false; tab="status"; q=""; screen="event"; render(); window.scrollTo(0,0);
+  unsub.forEach(f=>f&&f());
+  unsub=[
+    db.collection("events/"+id+"/posts").orderBy("ts","desc").limit(100).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...clone(d.data())})); if(screen==="event") render(); loadPhotos();}),
+    db.collection("events/"+id+"/spots").orderBy("ts","desc").limit(300).onSnapshot(s=>{spots=s.docs.map(d=>({id:d.id,...clone(d.data())})); if(screen==="event") render(); loadSpotPhotos();})
+  ];
+}
+async function loadPhotos(){
+  if(loading) return; loading=true;
+  try{
+    for(const p of posts){ const d=p.data||{items:[]};
+      const ns=new Set(); d.items.forEach(i=>(i.photos||[]).forEach(n=>ns.add(n)));
+      for(const n of [...ns].sort((a,b)=>a-b)){ const k=p.id+":"+n; if(photoCache[k]) continue;
+        try{ const s=await db.doc(`events/${ev.id}/posts/${p.id}/photos/${pad(n)}`).get(); photoCache[k]=s.exists?s.data():{missing:true}; }catch{ photoCache[k]={missing:true}; }
+        if(screen==="event") render();
+        if(!ev) return;
+      }
+    }
+  } finally { loading=false; }
+}
+async function loadSpotPhotos(){
+  for(const s of spots){ if(spotPhoto[s.id]!==undefined||!s.hasPhoto) continue; spotPhoto[s.id]="";
+    try{ const d=await db.doc(`events/${ev.id}/spotphotos/${s.id}`).get(); spotPhoto[s.id]=d.exists?d.data().src:""; }catch{}
+    if(screen==="event"&&tab==="where") render(); if(!ev) return; }
+}
+function src(pid,n){const p=photoCache[pid+":"+n];return p&&!p.missing?p.src:""}
+function allItems(){const a=[];posts.forEach(p=>(p.data?.items||[]).forEach((it,idx)=>a.push({...it,pid:p.id,idx,ts:p.ts,by:p.by||""})));return a}
+function itText(it){return tx(it.tx,it.text)}
+function itemRow(it){
+  const key=it.pid+":"+it.idx;
+  const first=(it.photos||[])[0], u=first?src(it.pid,first):"";
+  if(editing===key) return `<div class="it ${it.status} editing">
+      <div class="seg">${ST.map(k=>`<button data-est="${k}" aria-pressed="${it.status===k}">${dot(k)}${t("st_"+k)}</button>`).join("")}</div>
+      <textarea id="etext">${esc(itText(it))}</textarea>
+      <div class="erow"><button class="ghost" id="edel">${t("del")}</button><span style="flex:1"></span><button class="ghost" id="ecancel">${t("cancel")}</button><button class="primary" id="esave">${t("save")}</button></div>
+    </div>`;
+  return `<div class="it ${it.status}">
+    ${first?(u?`<img class="it-ph" src="${u}" data-zoom="${key}" alt="">`:`<span class="it-ph"></span>`):""}
+    <div class="it-b" data-open="${key}"><span class="chip ${it.status}">${dot(it.status)}${t("st_"+it.status)}${it.area?" · "+esc(area(it.area)):""}</span>
+      <p class="it-t">${itText(it)?esc(itText(it)):`<span class="muted">${t("whatsWrong")}</span>`}</p>
+      <div class="it-f"><span class="it-m">${it.by?esc(it.by)+" · ":""}${when(it.ts)}</span>${it.status!=="ready"?`<button class="fix" data-done="${key}">${ic("check")}${t("fixed")}</button>`:""}</div></div>
+  </div>`;
+}
+function eventView(){
+  const all=allItems().sort((a,b)=>ORDER[a.status]-ORDER[b.status]||b.ts-a.ts);
+  const U=all.filter(i=>i.status==="urgent"), O=all.filter(i=>i.status==="open"), R=all.filter(i=>i.status==="ready");
+  const openList=[...U,...O];
+  const head=posts[0]?.data?tx(posts[0].data.hx,posts[0].data.headline):"";
+  view.innerHTML=`
+    <div class="evh">${dateBox(evDate(ev))}<div><h1>${esc(ev.name)}</h1><div class="sub">${dayLabel(evDate(ev))}</div></div></div>
+    <div class="sub upd">${posts[0]?`${t("updated")}: ${when(posts[0].ts)}${posts[0].by?" · "+esc(posts[0].by):""}`:t("noUpd")}</div>
+    <div class="counts">${[["urgent",U.length],["open",O.length],["ready",R.length]].map(([k,n])=>`<div class="cnt ${k}${n?" has":""}"><b>${n}</b><span>${dot(k)}${t("n_"+k)}</span></div>`).join("")}</div>
+    ${head?`<p class="headline">${esc(head)}</p>`:""}
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="${tab==="status"}" data-tab="status">${ic("list")}${t("tabStatus")}</button><button role="tab" aria-selected="${tab==="where"}" data-tab="where">${ic("pin")}${t("tabWhere")} <em>${spots.length||""}</em></button></div>
+    <div id="tabBody"></div>
+    <div class="dock">${tab==="status"?`<button class="primary" id="add">${ic("camera")}${t("add")}</button>`:`<button class="primary" id="addSpot">${ic("pin")}${t("addSpot")}</button>`}</div>`;
+  view.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;editing=null;render()});
+  $("add")&&($("add").onclick=()=>{draft={text:"",photos:[]};screen="new";render();window.scrollTo(0,0)});
+  $("addSpot")&&($("addSpot").onclick=()=>{sdraft={item:"",room:"",note:"",photo:null};screen="spot";render();window.scrollTo(0,0)});
+  if(tab==="where") return whereTab();
+  const tb=$("tabBody");
+  tb.innerHTML=`
+    ${openList.length?`<button class="walk" id="walk"><span class="stack">${openList.slice(0,2).reverse().map(i=>{const f=(i.photos||[])[0],u=f?src(i.pid,f):"";return u?`<img src="${u}" alt="">`:`<i></i>`}).join("")}</span><span><b>${ic("play")} ${t("walk")} (${openList.length})</b><small>${t("walkSub")}</small></span>${ic("arrow","flip")}</button>`:""}
+    ${U.length?`<div class="sec urgent">${dot("urgent")}${t("sec_urgent")} <span class="n">${U.length}</span></div>${U.map(itemRow).join("")}`:""}
+    ${O.length?`<div class="sec open">${dot("open")}${t("sec_open")} <span class="n">${O.length}</span></div>${O.map(itemRow).join("")}`:""}
+    ${!all.length?`<div class="empty" style="margin-top:18px">${t("nothing")}</div>`:""}
+    ${R.length?`<button class="ghost togdone" id="toggleDone">${dot("ready")} ${showDone?t("hideDone"):t("showDone")} (${R.length})</button>${showDone?R.map(itemRow).join(""):""}`:""}
+    ${posts.length?`<details class="hist"><summary class="muted">${t("updates")} (${posts.length})</summary>${posts.map(p=>`<div class="hrow"><span>${when(p.ts)}${p.by?" · "+esc(p.by):""} · ${(p.data?.items||[]).length} ${t("items")}</span><button class="ghost" data-delpost="${esc(p.id)}">${t("del")}</button></div>`).join("")}<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost" id="rename">${t("rename")}</button><button class="ghost" id="redate">${t("changeDate")}</button><button class="ghost" id="copyAll">${ic("copy")} ${t("copy")}</button></div></details>`:""}`;
+  $("walk")&&($("walk").onclick=()=>stories(openList));
+  $("copyAll")&&($("copyAll").onclick=()=>copyText(eventText()));
+  $("toggleDone")&&($("toggleDone").onclick=()=>{showDone=!showDone;render()});
+  $("rename")&&($("rename").onclick=async()=>{const n=await askText(t("rename"),ev.name); if(!n||!n.trim())return; try{await db.doc("events/"+ev.id).update({name:n.trim()});ev.name=n.trim();render()}catch{toast(t("notSaved"))}});
+  $("redate")&&($("redate").onclick=()=>{const o=sheet(`<div class="sheet-t">${t("changeDate")}</div><input type="date" id="nd" value="${evDate(ev)}"><button class="sbtn primary" data-a="y">${t("save")}</button><button class="sbtn ghost" data-a="n">${t("cancel")}</button>`);
+    o.querySelector('[data-a="n"]').onclick=()=>o.remove();
+    o.querySelector('[data-a="y"]').onclick=async()=>{const d=o.querySelector("#nd").value;o.remove();if(!d)return;try{await db.doc("events/"+ev.id).update({date:d});ev.date=d;render()}catch{toast(t("notSaved"))}};});
+  tb.querySelectorAll("[data-done]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [pid,idx]=b.dataset.done.split(":");doneSheet(pid,+idx)});
+  tb.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [pid,idx]=b.dataset.zoom.split(":");const it=posts.find(p=>p.id===pid)?.data?.items?.[+idx];zoom((it?.photos||[]).map(n=>src(pid,n)).filter(Boolean),0)});
+  tb.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{editing=b.dataset.open;render()});
+  tb.querySelectorAll("[data-delpost]").forEach(b=>b.onclick=()=>deletePost(b.dataset.delpost));
+  if(editing){ const [pid,idx]=editing.split(":"); let st=null;
+    tb.querySelectorAll("[data-est]").forEach(b=>b.onclick=()=>{st=b.dataset.est;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    $("ecancel").onclick=()=>{editing=null;render()};
+    $("esave").onclick=()=>{const txt=$("etext").value.trim(); const ch={text:txt,tx:{[L]:txt}}; if(st) ch.status=st; editing=null; patchItem(pid,+idx,ch,t("save"))};
+    $("edel").onclick=async()=>{if(!await ask(t("delItemQ"),t("del")))return; editing=null; deleteItem(pid,+idx)};
+  }
+}
+
+/* ---------- WHERE IS IT ---------- */
+function spotText(s,k){return tx(s[k+"x"],s[k])}
+function hi(s){const v=esc(s); if(!q) return v; const i=s.toLowerCase().indexOf(q.toLowerCase()); if(i<0) return v; return esc(s.slice(0,i))+"<mark>"+esc(s.slice(i,i+q.length))+"</mark>"+esc(s.slice(i+q.length))}
+function whereTab(){
+  const tb=$("tabBody");
+  const match=s=>{if(!q)return true;const hay=[s.item,s.note,s.room,...Object.values(s.itemx||{}),...Object.values(s.notex||{})].join(" ").toLowerCase();return hay.includes(q.toLowerCase())};
+  const list=spots.filter(match);
+  const rooms=[...new Set(list.map(s=>s.room||"—"))];
+  tb.innerHTML=`<div class="search">${ic("search")}<input type="search" id="q" placeholder="${esc(t("search"))}" value="${esc(q)}" aria-label="${esc(t("search"))}"></div>
+    ${!spots.length?`<div class="empty" style="margin-top:16px">${t("noSpots")}</div>`:!list.length?`<div class="empty" style="margin-top:16px">${t("noFound")}</div>`:""}
+    ${rooms.map(r=>{const rs=list.filter(s=>(s.room||"—")===r);return `<div class="room">${ic("door")}${esc(r)} <span class="n">${rs.length}</span></div>${rs.map(s=>`<button class="sp-it" data-spot="${esc(s.id)}">${spotPhoto[s.id]?`<img src="${spotPhoto[s.id]}" alt="">`:`<i></i>`}<span><b>${hi(spotText(s,"item"))}</b>${s.note?`<small>${hi(spotText(s,"note"))}</small>`:""}<span class="m">${s.by?esc(s.by)+" · ":""}${when(s.ts)}</span></span></button>`).join("")}`}).join("")}`;
+  const qi=$("q"); qi.oninput=()=>{q=qi.value;const pos=qi.selectionStart;whereTab();const n=$("q");n.focus();try{n.setSelectionRange(pos,pos)}catch{}};
+  tb.querySelectorAll("[data-spot]").forEach(b=>b.onclick=()=>spotSheet(spots.find(s=>s.id===b.dataset.spot)));
+}
+function spotSheet(s){ if(!s) return;
+  const u=spotPhoto[s.id];
+  const o=sheet(`${u?`<img class="big" src="${u}" alt="">`:""}<div class="sheet-t">${esc(spotText(s,"item"))}</div>
+    <div class="room" style="margin:0">${ic("door")}${esc(s.room||"—")}</div>
+    ${s.note?`<p style="margin:0;font-size:18px">${esc(spotText(s,"note"))}</p>`:""}
+    ${s.geo?`<a class="sbtn" style="text-decoration:none;background:var(--panel2);color:var(--text)" href="https://www.google.com/maps/search/?api=1&query=${+s.geo.lat},${+s.geo.lng}" target="_blank" rel="noopener">${ic("pin")}${t("openMap")} · ±${Math.round(s.geo.acc)} m</a>`:""}
+    <p class="muted" style="margin:0">${s.by?esc(s.by)+" · ":""}${when(s.ts)}</p>
+    <button class="sbtn ghost" data-a="del">${t("del")}</button><button class="sbtn" data-a="x">${t("close")}</button>`);
+  o.querySelector(".big")&&(o.querySelector(".big").onclick=()=>zoom([u],0));
+  o.querySelector('[data-a="x"]').onclick=()=>o.remove();
+  o.querySelector('[data-a="del"]').onclick=async()=>{o.remove(); if(!await ask(t("delSpotQ"),t("del")))return;
+    try{await db.doc(`events/${ev.id}/spotphotos/${s.id}`).delete().catch(()=>{}); await db.doc(`events/${ev.id}/spots/${s.id}`).delete();}catch{toast(t("notSaved"))}};
+}
+function spotForm(){
+  if(busy){ view.innerHTML=`<div class="busy"><div class="spin"></div><div>${esc(progress)}</div><p class="muted">${t("keepOpen")}</p></div>`; return; }
+  const rooms=[...new Set(spots.map(s=>s.room).filter(Boolean))];
+  view.innerHTML=`<h1>${t("addSpot")}</h1><div class="sub">${esc(ev.name)}</div>
+    <label class="lbl" for="si">${t("item")}</label><input type="text" id="si" placeholder="${esc(t("itemPh"))}" value="${esc(sdraft.item)}">
+    <label class="lbl" for="sr">${t("room")}</label><input type="text" id="sr" placeholder="${esc(t("roomPh"))}" value="${esc(sdraft.room)}">
+    ${rooms.length?`<div class="rooms">${rooms.map(r=>`<button data-room="${esc(r)}" aria-pressed="${r===sdraft.room}">${esc(r)}</button>`).join("")}</div>`:""}
+    <label class="lbl">${t("spotPhoto")}</label>
+    <label class="snap ${sdraft.photo?"has":""}" style="margin-top:0">${sdraft.photo?`<img src="${sdraft.photo.url}" alt="">`:`${ic("camera")}${t("snap")}`}<input type="file" id="scam" accept="image/*" capture="environment"></label>
+    <div class="alt"><label>${t("gallery")}<input type="file" id="spic" accept="image/*"></label></div>
+    <button class="ghost gpsb" id="gps">${ic("pin")}<span>${sdraft.geo?t("gpsOk").replace("{n}",Math.round(sdraft.geo.acc)):t("gpsGet")}</span></button>
+    <label class="lbl" for="sn">${t("spot")}</label><textarea id="sn" placeholder="${esc(t("spotPh"))}" style="min-height:70px">${esc(sdraft.note)}</textarea>
+    <div class="dock"><button class="primary" id="ssave">${ic("pin")}${t("save")}</button></div>`;
+  $("si").oninput=e=>sdraft.item=e.target.value; $("sr").oninput=e=>sdraft.room=e.target.value; $("sn").oninput=e=>sdraft.note=e.target.value;
+  view.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{sdraft.room=b.dataset.room;render()});
+  const pick=async e=>{const f=e.target.files[0]; if(!f) return; try{sdraft.photo=await shrink(f)}catch{} render();};
+  $("scam").onchange=pick; $("spic").onchange=pick;
+  $("ssave").onclick=saveSpot;
+  const getGeo=()=>{ if(!navigator.geolocation) return; const b=$("gps"); if(b) b.lastChild.textContent=t("gpsWait");
+    navigator.geolocation.getCurrentPosition(p=>{sdraft.geo={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy};if(screen==="spot")render();},
+      ()=>{const b2=$("gps"); if(b2) b2.lastChild.textContent=t("gpsNo");},{enableHighAccuracy:true,timeout:15000,maximumAge:0}); };
+  $("gps").onclick=getGeo;
+  if(!sdraft.geo&&!sdraft.geoTried){sdraft.geoTried=true;getGeo();}
+}
+async function saveSpot(){
+  const item=sdraft.item.trim(), room=sdraft.room.trim(), note=sdraft.note.trim();
+  if(!item){toast(t("needItem"));$("si").focus();return} if(!room){toast(t("needRoom"));$("sr").focus();return}
+  busy=true; progress=t("working"); render();
+  let itemx={[L]:item}, notex=note?{[L]:note}:{};
+  if(sample){ try{ const r=await sample.json(`Translate for an event production crew. Keep case numbers, gear names and room names as they are.
+Item: """${item}"""
+Note: """${note||"-"}"""
+Return ONLY JSON: {"item":{"en":"","es":"","he":"","ru":"","ka":""},"note":{"en":"","es":"","he":"","ru":"","ka":""}}${note?"":" (note fields empty)"}`); if(r?.item) itemx={...r.item,[L]:item}; if(note&&r?.note) notex={...r.note,[L]:note}; }catch{} }
+  try{ progress=t("saving"); render();
+    const ref=db.collection("events/"+ev.id+"/spots").doc();
+    if(sdraft.photo){ await db.doc(`events/${ev.id}/spotphotos/${ref.id}`).set({src:sdraft.photo.url}); spotPhoto[ref.id]=sdraft.photo.url; }
+    await ref.set({item,room,note,itemx,notex,hasPhoto:!!sdraft.photo,geo:sdraft.geo||null,by:myName(),ts:Date.now()});
+    busy=false; sdraft=null; screen="event"; tab="where"; render(); toast(t("save")+" ✓");
+  }catch(e){ busy=false; toast(t("notSaved")); render(); }
+}
+
+/* ---------- STORIES ---------- */
+function stories(list){
+  if(!list.length) return; let i=0;
+  const z=document.createElement("div"); z.className="story"; z.setAttribute("role","dialog");
+  document.body.appendChild(z); document.body.style.overflow="hidden";
+  const close=()=>{z.remove();document.body.style.overflow="";document.removeEventListener("keydown",key);render()};
+  const key=e=>{if(e.key==="Escape")close();if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)};
+  document.addEventListener("keydown",key);
+  const go=d=>{i+=d; if(i<0)i=0; draw()};
+  const draw=()=>{
+    if(i>=list.length){ z.innerHTML=`<div class="st-end"><b>${ic("check")} ${t("allDone")}</b><p class="muted">${t("walkSub")}</p><button class="primary sbtn" data-a="x">${t("close")}</button></div>`; z.querySelector('[data-a="x"]').onclick=close; return; }
+    const it=list[i]; const f=(it.photos||[])[0], u=f?src(it.pid,f):"";
+    z.innerHTML=`${u?`<img class="bg" src="${u}" alt="">`:`<div class="bg none"></div>`}
+      <div class="st-top"><div class="bars">${list.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
+      <div class="st-row"><span>${i+1} / ${list.length} · ${esc(ev.name)}</span><button class="st-x" aria-label="${t("close")}">${ic("x")}</button></div></div>
+      <div class="st-tap"><button aria-label="Previous" data-a="p"></button><button aria-label="${t("next")}" data-a="n"></button></div>
+      <div class="st-body"><span class="chip ${it.status}">${t("st_"+it.status)}${it.area?" · "+esc(area(it.area)):""}</span><h2>${esc(itText(it)||t("whatsWrong"))}</h2><p>${it.by?esc(it.by)+" · ":""}${when(it.ts)}</p></div>
+      <div class="st-acts"><button class="nx" data-a="n">${t("next")} ${ic("arrow","flip")}</button><button class="fx" data-a="f">${ic("check")}${t("fixed")}</button></div>`;
+    z.querySelector(".st-x").onclick=close;
+    z.querySelector('.st-tap [data-a="p"]').onclick=()=>go(-1);
+    z.querySelectorAll('[data-a="n"]').forEach(b=>b.onclick=()=>go(1));
+    z.querySelector('[data-a="f"]').onclick=()=>{patchItem(it.pid,it.idx,{status:"ready"},t("markedDone"),true);go(1)};
+    if(u) z.querySelector(".bg").onclick=null;
+  };
+  draw();
+}
+
+/* ---------- overlays ---------- */
+function zoom(list,i=0){
+  if(!list.length) return; if(zoomClose) zoomClose();
+  const z=document.createElement("div"); z.className="zoom"; z.setAttribute("role","dialog");
+  z.innerHTML=`<div class="z-bar"><span class="z-count"></span><button class="z-x" aria-label="${t("close")}">${ic("x")}</button></div><div class="z-stage"><img alt=""></div>`;
+  document.body.appendChild(z); document.body.style.overflow="hidden";
+  const img=z.querySelector("img"), cnt=z.querySelector(".z-count");
+  const show=()=>{img.src=list[i]; cnt.textContent=list.length>1?`${i+1} / ${list.length}`:""};
+  const go=d=>{i=(i+d+list.length)%list.length;show()};
+  let closed=false;
+  const close=()=>{ if(closed) return; closed=true; z.remove(); document.body.style.overflow=""; document.removeEventListener("keydown",key); zoomClose=null; };
+  const key=e=>{if(e.key==="Escape")close();if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)};
+  document.addEventListener("keydown",key);
+  z.querySelector(".z-x").onclick=e=>{e.stopPropagation();close()};
+  z.querySelector(".z-stage").onclick=e=>{if(e.target!==img)close()};
+  let sx=0,sy=0,tr=false;
+  z.addEventListener("touchstart",e=>{if(e.touches.length!==1){tr=false;return}tr=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  z.addEventListener("touchend",e=>{if(!tr)return;tr=false;const c=e.changedTouches[0],dx=c.clientX-sx,dy=c.clientY-sy;
+    if(dy>90&&Math.abs(dy)>Math.abs(dx))close(); else if(Math.abs(dx)>60&&list.length>1)go(dx<0?1:-1);});
+  zoomClose=close; show();
+}
+async function leave(key){const b=view.querySelector(`[data-done="${key}"]`),el=b&&b.closest(".it");if(!el||!el.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const h=el.offsetHeight;el.style.overflow="hidden";
+  try{await el.animate([{opacity:1,transform:"none",height:h+"px"},{opacity:.6,transform:"translateX(0)",height:h+"px",offset:.15,background:"color-mix(in srgb,var(--ok) 25%,var(--panel))"},{opacity:0,transform:"translateX(30px)",height:"0px",paddingTop:"0px",paddingBottom:"0px",marginBottom:"0px"}],{duration:380,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}).finished}catch{}}
+function sheet(html){
+  const o=document.createElement("div"); o.className="sheet-bg"; o.innerHTML=`<div class="sheet" role="dialog">${html}</div>`;
+  o.onclick=e=>{if(e.target===o)o.remove()}; document.body.appendChild(o); return o;
+}
+function ask(title,yes){return new Promise(res=>{const o=sheet(`<div class="sheet-t">${esc(title)}</div><button class="sbtn primary" data-a="y">${esc(yes)}</button><button class="sbtn ghost" data-a="n">${t("cancel")}</button>`);
+  const done=v=>{o.remove();res(v)}; o.onclick=e=>{if(e.target===o)done(false)};
+  o.querySelector('[data-a="y"]').onclick=()=>done(true); o.querySelector('[data-a="n"]').onclick=()=>done(false);})}
+function askText(title,val){return new Promise(res=>{const o=sheet(`<div class="sheet-t">${esc(title)}</div><input type="text" value="${esc(val)}" aria-label="${esc(title)}"><button class="sbtn primary" data-a="y">${t("save")}</button><button class="sbtn ghost" data-a="n">${t("cancel")}</button>`);
+  const inp=o.querySelector("input"); const done=v=>{o.remove();res(v)}; o.onclick=e=>{if(e.target===o)done(null)};
+  o.querySelector('[data-a="y"]').onclick=()=>done(inp.value); o.querySelector('[data-a="n"]').onclick=()=>done(null);
+  inp.onkeydown=e=>{if(e.key==="Enter")done(inp.value)}; inp.focus();})}
+function doneSheet(pid,idx){
+  const o=sheet(`<div class="sheet-t">${t("doneQ")}</div>
+    <label class="sbtn">${ic("camera")}${t("snapFix")}<input type="file" accept="image/*" capture="environment" hidden></label>
+    <button class="sbtn primary" data-a="done">${ic("check")}${t("justDone")}</button>
+    <button class="sbtn ghost" data-a="x">${t("cancel")}</button>`);
+  o.querySelector('[data-a="x"]').onclick=()=>o.remove();
+  o.querySelector('[data-a="done"]').onclick=async()=>{o.remove();await leave(pid+":"+idx);patchItem(pid,idx,{status:"ready"},t("markedDone"))};
+  o.querySelector("input").onchange=async e=>{const f=e.target.files[0]; o.remove(); if(!f) return; toast(t("saving"));
+    try{ const ph=await shrink(f); const p=posts.find(x=>x.id===pid); if(!p) return;
+      const n=(p.photoCount||0)+1; const doc={src:ph.url,n,t:Date.now(),caption:"Fixed",after:true};
+      await db.doc(`events/${ev.id}/posts/${pid}/photos/${pad(n)}`).set(doc); photoCache[pid+":"+n]=doc;
+      const d=clone(p.data); d.items[idx].status="ready"; d.items[idx].photos=[...(d.items[idx].photos||[]),n];
+      p.data=d; p.photoCount=n; render();
+      await db.doc(`events/${ev.id}/posts/${pid}`).update({data:d,photoCount:n}); toast(t("markedDone"));
+    }catch{toast(t("notSaved"))} };
+}
+function markup(i){
+  const ph=draft.photos[i];
+  const z=document.createElement("div"); z.className="mk";
+  z.innerHTML=`<div class="mk-bar"><button class="mk-b" data-a="x">${t("cancel")}</button><span style="flex:1"></span><button class="mk-b" data-a="u">${t("undo")}</button><button class="mk-b primary" data-a="ok">${t("done")}</button></div>
+    <div class="mk-stage"><canvas></canvas></div><div class="mk-hint">${t("drawHint")}</div>`;
+  document.body.appendChild(z); document.body.style.overflow="hidden";
+  const cv=z.querySelector("canvas"), ctx=cv.getContext("2d"); const im=new Image(); const strokes=[]; let cur=null;
+  const redraw=()=>{ctx.drawImage(im,0,0,cv.width,cv.height);ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#ff2d2d";ctx.lineWidth=Math.max(6,cv.width/90);
+    for(const s of strokes){ctx.beginPath();s.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(s.length===1)ctx.lineTo(s[0][0]+.1,s[0][1]);ctx.stroke()}};
+  im.onload=()=>{cv.width=im.naturalWidth;cv.height=im.naturalHeight;redraw()}; im.src=ph.orig||ph.url;
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cur=[pt(e)];strokes.push(cur);redraw()};
+  cv.onpointermove=e=>{if(!cur)return;cur.push(pt(e));redraw()};
+  cv.onpointerup=cv.onpointercancel=()=>{cur=null};
+  const close=()=>{z.remove();document.body.style.overflow=""};
+  z.querySelector('[data-a="x"]').onclick=close;
+  z.querySelector('[data-a="u"]').onclick=()=>{strokes.pop();redraw()};
+  z.querySelector('[data-a="ok"]').onclick=async()=>{ if(strokes.length){ if(!ph.orig) ph.orig=ph.url; const r=await toJpeg(cv,cv.width,cv.height); ph.url=r.url; ph.blob=r.blob; ph.marked=true; } close(); render(); };
+}
+async function patchItem(pid,idx,ch,msg,quiet){
+  const p=posts.find(x=>x.id===pid); if(!p) return; const d=clone(p.data); Object.assign(d.items[idx],ch);
+  p.data=d; if(!quiet) render();
+  try{await db.doc(`events/${ev.id}/posts/${pid}`).update({data:d});toast(msg)}catch{toast(t("notSaved"))}
+}
+async function deleteItem(pid,idx){
+  const p=posts.find(x=>x.id===pid); if(!p) return; const d=clone(p.data); const [it]=d.items.splice(idx,1);
+  p.data=d; render();
+  try{ for(const n of it.photos||[]) await db.doc(`events/${ev.id}/posts/${pid}/photos/${pad(n)}`).delete().catch(()=>{});
+    await db.doc(`events/${ev.id}/posts/${pid}`).update({data:d}); toast(t("del")+" ✓")}catch{toast(t("notSaved"))}
+}
+async function deletePost(pid){
+  if(!await ask(t("delPostQ"),t("del"))) return;
+  const p=posts.find(x=>x.id===pid);
+  try{ for(let n=1;n<=(p?.photoCount||0);n++){ await db.doc(`events/${ev.id}/posts/${pid}/photos/${pad(n)}`).delete().catch(()=>{}); }
+    await db.doc(`events/${ev.id}/posts/${pid}`).delete();
+    await db.doc("events/"+ev.id).update({posts:Math.max(0,(ev.posts||1)-1)}).catch(()=>{});
+  }catch{toast(t("notSaved"))}
+}
+function eventText(){
+  const Lines=[`HALO | ${ev.name} | ${when(Date.now())}`];
+  const head=posts[0]?.data?tx(posts[0].data.hx,posts[0].data.headline):""; if(head) Lines.push(head);
+  const all=allItems();
+  for(const k of ST){const its=all.filter(i=>i.status===k); if(its.length){Lines.push("",t("n_"+k).toUpperCase()+":");its.forEach(i=>Lines.push(`• ${area(i.area)}: ${itText(i)}`))}}
+  if(spots.length){Lines.push("",t("whereThings").toUpperCase()+":");spots.forEach(s=>Lines.push(`• ${spotText(s,"item")} → ${s.room}${s.note?" ("+spotText(s,"note")+")":""}`))}
+  return Lines.join("\n");
+}
+async function copyText(s){try{await navigator.clipboard.writeText(s);toast(t("copied"))}catch{toast("Copy blocked here.")}}
+
+/* ---------- COMPOSE ---------- */
+function compose(){
+  if(busy){ view.innerHTML=`<div class="busy"><div class="spin"></div><div id="prog">${esc(progress)}</div><p class="muted">${t("keepOpen")}</p></div>`; return; }
+  const n=draft.photos.length;
+  view.innerHTML=`<h1>${t("add")}</h1><div class="sub">${esc(ev.name)}</div>
+    ${myName()?"":`<input type="text" id="me" placeholder="${esc(t("yourName"))}" style="margin-top:14px" aria-label="${esc(t("yourName"))}">`}
+    <label class="snap">${ic("camera")}${n?t("snapMore"):t("snap")}<small>${n?`${n} ${t("photos")}`:t("snapSub")}</small><input type="file" id="cam" accept="image/*" capture="environment"></label>
+    <div class="alt"><label>${t("gallery")}<input type="file" id="pics" accept="image/*" multiple></label><span>·</span><label>${t("video")}<input type="file" id="vid" accept="video/*"></label></div>
+    ${n?`<p class="hint ${vision?"":"warn"}">${vision?t("hint"):t("hintNo")}</p>`:""}
+    <div id="cards">${draft.photos.map((p,i)=>card(p,i)).reverse().join("")}</div>
+    <textarea id="txt" style="margin-top:14px" placeholder="${esc(t("notePh"))}">${esc(draft.text)}</textarea>
+    ${!sample?`<div class="banner">${t("aiOff")}</div>`:""}
+    <div class="dock"><button class="primary" id="go" ${n||draft.text.trim()?"":"disabled"}>${t("post")}${n?` · ${n} ${t("photos")}`:""}</button></div>`;
+  $("txt").oninput=e=>{draft.text=e.target.value; $("go").disabled=!(draft.photos.length||draft.text.trim());};
+  $("me")&&($("me").onchange=e=>{try{localStorage.setItem("halo_name",e.target.value.trim())}catch{}});
+  const add=async fs=>{for(const f of fs){try{const p=await shrink(f);draft.photos.push({...p,t:f.lastModified||Date.now(),note:"",status:"",set:false})}catch{}} render();};
+  $("cam").onchange=e=>add([...e.target.files]);
+  $("pics").onchange=e=>add([...e.target.files]);
+  $("vid").onchange=async e=>{const f=e.target.files[0]; if(!f) return; try{const fr=await frames(f,6); fr.forEach(x=>draft.photos.push({...x,t:f.lastModified||Date.now(),note:"",status:"",set:false}));}catch{} render();};
+  bindCards(draft.photos);
+  $("go").onclick=post;
+}
+function card(p,i){
+  return `<div class="pcard">
+    <img src="${p.url}" alt="">
+    <div class="pc-body">
+      <div class="dots">${ST.map(k=>`<button class="d" data-st="${k}" data-i="${i}" aria-pressed="${p.status===k}">${dot(k)}${t("st_"+k)}</button>`).join("")}</div>
+      <textarea data-note="${i}" placeholder="${esc(t("noteOpt"))}">${esc(p.note)}</textarea>
+      <div class="dots" style="justify-content:flex-end"><button class="ib" data-mk="${i}" aria-label="Draw">${ic("pen")}</button><button class="ib rm" data-rm="${i}" aria-label="${t("del")}">${ic("x")}</button></div>
+    </div>
+  </div>`;
+}
+function bindCards(arr){
+  view.querySelectorAll("[data-note]").forEach(e=>e.oninput=()=>{arr[+e.dataset.note].note=e.value});
+  view.querySelectorAll("[data-st]").forEach(bt=>bt.onclick=()=>{const i=+bt.dataset.i;arr[i].status=bt.dataset.st;arr[i].set=true;
+    bt.parentNode.querySelectorAll("[data-st]").forEach(x=>x.setAttribute("aria-pressed",x===bt));
+    if(!vision&&bt.dataset.st!=="ready"&&!arr[i].note.trim()){const e=view.querySelector(`[data-note="${i}"]`);if(e){e.placeholder=t("whatsWrong");e.focus()}}});
+  view.querySelectorAll("[data-rm]").forEach(bt=>bt.onclick=()=>{arr.splice(+bt.dataset.rm,1);render();});
+  view.querySelectorAll("[data-mk]").forEach(bt=>bt.onclick=()=>markup(+bt.dataset.mk));
+  view.querySelectorAll(".pcard>img").forEach((im,k,all)=>im.onclick=()=>zoom([...all].map(x=>x.src),k));
+}
+function setProgress(s){progress=s;const p=$("prog");if(p)p.textContent=s}
+
+async function toJpeg(srcEl,w,h,max=1000){
+  const s=Math.min(1,max/Math.max(w,h)); const cv=document.createElement("canvas"); cv.width=Math.round(w*s); cv.height=Math.round(h*s);
+  cv.getContext("2d").drawImage(srcEl,0,0,cv.width,cv.height);
+  let qq=.7,url=cv.toDataURL("image/jpeg",qq); while(url.length>190000&&qq>.3){qq-=.1;url=cv.toDataURL("image/jpeg",qq)}
+  const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",qq));
+  return {url, blob};
+}
+async function shrink(file){
+  const u=URL.createObjectURL(file);
+  try{const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u});
+  return await toJpeg(im,im.naturalWidth,im.naturalHeight);} finally{URL.revokeObjectURL(u)}
+}
+async function frames(file,n){
+  const u=URL.createObjectURL(file); const v=document.createElement("video");
+  v.muted=true; v.playsInline=true; v.setAttribute("playsinline",""); v.setAttribute("muted",""); v.preload="auto";
+  v.style.cssText="position:fixed;left:-9999px;width:2px;height:2px"; document.body.appendChild(v);
+  v.src=u; v.load();
+  try{
+    await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error("decode"));setTimeout(()=>rej(new Error("timeout")),20000)});
+    try{await v.play();v.pause();}catch{}
+    let d=v.duration; if(!isFinite(d)||!d){v.currentTime=1e6;await new Promise(r=>{v.onseeked=r;setTimeout(r,3000)});d=v.currentTime||0}
+    const out=[];
+    for(let i=0;i<n;i++){
+      v.currentTime=Math.max(0.05,d*(i+.5)/n);
+      await new Promise(r=>{v.onseeked=r;setTimeout(r,4000)});
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      if(v.videoWidth) out.push(await toJpeg(v,v.videoWidth,v.videoHeight));
+    }
+    if(!out.length) throw new Error("no frames");
+    return out;
+  } finally { v.remove(); URL.revokeObjectURL(u); }
+}
+async function captionPhotos(idx){
+  const caps={}; const B=Math.max(1,Math.min(imgMax,8));
+  for(let s=0;s<idx.length;s+=B){
+    const batch=idx.slice(s,s+B);
+    setProgress(`${t("working")} ${s+1}–${s+batch.length} / ${idx.length}`);
+    const prompt=`These are ${batch.length} photos from an event production site (audio, lighting, LED/video, power, rigging, stage), in this order: ${batch.map(i=>"#"+(i+1)).join(", ")}.
+For EACH photo, say in English what gear/area it shows and anything notable (damage, missing parts, loose/untaped cables, unfinished work, where things are stored). If a photo has red marks drawn on it, describe what is inside them. Only what's clearly visible. Max 20 words each.
+Return ONLY JSON: {"photos":[{"n":<photo number>,"caption":"..."}]}`;
+    try{ const r=await sample.json(prompt,{images:batch.map(i=>draft.photos[i].blob)}); (r.photos||[]).forEach(p=>{caps[+p.n]=p.caption||""}); }
+    catch(e){ for(const i of batch){ try{ const r=await sample.json(`Photo from an event production site. In max 20 English words: what it shows and what looks wrong or unfinished. Return ONLY JSON {"caption":"..."}`,{images:draft.photos[i].blob}); caps[i+1]=r.caption||""; }catch{} } }
+  }
+  return caps;
+}
+async function post(){
+  if(busy) return;
+  const text=draft.text.trim(); const P=draft.photos;
+  if(!text&&!P.length){toast(t("needPhoto"));return}
+  busy=true; progress=t("working"); render();
+  const caps={}; let data=null;
+  if(sample){
+    try{
+      if(!imgMax){ const l=await sample.limits().catch(()=>null); imgMax=l?.images?.maxCount||0; }
+      const direct = imgMax>0 && P.length>0 && P.length<=imgMax;
+      if(!direct && imgMax){ const noNote=P.map((p,i)=>i).filter(i=>!P[i].note.trim()); if(noNote.length) Object.assign(caps,await captionPhotos(noNote)); }
+      setProgress(t("working"));
+      const list=P.map((p,i)=>`#${i+1} | crew status: ${p.set?p.status:"not set"} | crew said: ${p.note.trim()||"-"}${p.marked?" | crew drew RED MARKS on the problem spot":""}${direct?"":` | visible: ${caps[i+1]||"(AI could not see this photo)"}`}`).join("\n");
+      const prompt=`${direct?`The ${P.length} attached photo${P.length>1?"s are":" is"} from an event production site (audio, lighting, LED/video, power, rigging, stage), in order #1–#${P.length}. LOOK at each one.\n`:""}Write a site status update for the crew. Whoever reads it next must get the state in 10 seconds.
+Event: ${ev.name}
+Photos:
+${list||"(none)"}
+Extra notes: """${text||"-"}"""
+Notes may be written in any language (English, Spanish, Hebrew, Russian, Georgian), possibly messy dictation.
+
+How to write each photo's "text":
+- If the crew said something, clean it up.
+- If the crew said nothing, DESCRIBE WHAT THE PHOTO SHOWS and what looks wrong or unfinished. E.g. "Untaped cable run across stage left".
+- If there are red marks, say what is inside the marked area.
+- If crew set status "urgent" with no words, name the most likely problem you can see.
+- NEVER write about the report itself ("no details", "unclear", "needs review"). If you can't see a photo and the crew said nothing, return "".
+headline: one short sentence about the SITE. If nothing is known, return "".
+Field language, very short. Don't invent facts.
+status: if crew set it, KEEP it. If "not set": urgent = broken/unsafe/blocking, open = unfinished/to-do, ready = done/fine.
+TRANSLATE every "text" and the headline into ALL 5 languages: en, es, he, ru, ka (Georgian). Keep case numbers, gear names and room names as written.
+Return ONLY JSON:
+{"headline":{"en":"","es":"","he":"","ru":"","ka":""},
+ "photos":[{"n":1,"area":"Audio|Lighting|LED/Video|Power|Rigging|Stage|Storage/Truck|Venue|General","status":"urgent|open|ready","text":{"en":"","es":"","he":"","ru":"","ka":""}}],
+ "extra":[{"area":"...","status":"urgent|open|ready","text":{"en":"","es":"","he":"","ru":"","ka":""}}]}`;
+      let r;
+      try{ r=await sample.json(prompt, direct?{images:P.map(p=>p.blob)}:undefined); }
+      catch(e1){ if(!direct) throw e1;
+        const noNote=P.map((p,i)=>i).filter(i=>!P[i].note.trim());
+        Object.assign(caps,await captionPhotos(noNote));
+        const list2=P.map((p,i)=>`#${i+1} | crew status: ${p.set?p.status:"not set"} | crew said: ${p.note.trim()||"-"} | visible: ${caps[i+1]||"-"}`).join("\n");
+        r=await sample.json(prompt.replace(/^The \d+ attached[^\n]*\n/,"").replace(list,list2)); }
+      const asTx=v=>v&&typeof v==="object"?v:(v?{en:String(v)}:{});
+      const byN={}; (r.photos||[]).forEach(x=>byN[+x.n]=x);
+      const items=P.map((p,i)=>{const x=byN[i+1]||{}; const st=p.set?p.status:(ok(x.status)?x.status:"ready"); const m=asTx(x.text);
+        const en=clean(m.en)||p.note.trim()||caps[i+1]||"";
+        return {status:st,area:x.area||"General",text:en,tx:m.en?m:{},photos:[i+1]}});
+      (r.extra||[]).forEach(x=>{const m=asTx(x.text);items.push({status:ok(x.status)?x.status:"open",area:x.area||"General",text:m.en||"",tx:m,photos:[]})});
+      const h=asTx(r.headline);
+      data={headline:clean(h.en),hx:h,items,where:[],check:[]};
+    }catch(e){ data=null; toast(t("aiOff")); }
+  }
+  if(!data){ data={headline:"",items:P.map((p,i)=>({status:p.status||"open",area:"Photo",text:p.note||"",tx:p.note?{[L]:p.note}:{},photos:[i+1]})),where:[],check:[]};
+    if(text) data.items.push({status:"open",area:"Notes",text,tx:{[L]:text},photos:[]}); }
+  try{
+    setProgress(t("saving"));
+    const ref=db.collection("events/"+ev.id+"/posts").doc(); const now=Date.now();
+    for(let i=0;i<P.length;i++){
+      setProgress(`${t("saving")} ${i+1} / ${P.length}`);
+      const ph={src:P[i].url,n:i+1,t:P[i].t||null,caption:P[i].note.trim()?"":(caps[i+1]||"")};
+      await ref.collection("photos").doc(pad(i+1)).set(ph); photoCache[ref.id+":"+(i+1)]=ph;
+    }
+    await ref.set({notes:text,data,ts:now,photoCount:P.length,by:myName(),lang:L});
+    await db.doc("events/"+ev.id).update({updatedAt:now,posts:(ev.posts||0)+1}).catch(()=>{});
+    busy=false; draft=null; screen="event"; tab="status"; render(); window.scrollTo(0,0); toast(t("posted"));
+  }catch(e){ busy=false; toast(e.code==="quota_exceeded"?"Out of space. Delete old events.":t("notSaved")); render(); }
+}
+
+/* ---------- LEGACY ---------- */
+async function loadLegacyPhotos(){
+  legacyPhotos=[]; const r=legacy.find(x=>x.id===legacyId); if(!r) return;
+  const oldIds=!r.data;
+  for(let k=0;k<(r.photoCount||0);k++){ try{const s=await db.doc(`reports/${r.id}/photos/${pad(oldIds?k:k+1)}`).get(); if(s.exists){legacyPhotos.push(s.data()); if(screen==="legacy") render();}}catch{} }
+}
+function legacyView(){
+  const r=legacy.find(x=>x.id===legacyId); if(!r){view.innerHTML='<p class="muted">…</p>';return}
+  const text=r.data?[r.data.headline,...(r.data.items||[]).map(i=>`• ${i.area}: ${i.text}`)].filter(Boolean).join("\n"):(r.report||r.transcript||r.notes||"");
+  view.innerHTML=`<h1>${esc(r.name||"Untitled")}</h1><p class="muted">${when(r.ts)}</p>
+    <div class="banner" style="white-space:pre-wrap;color:var(--text)">${esc(text)}</div>
+    <div class="photos">${legacyPhotos.map(p=>`<img src="${p.src}" alt="" loading="lazy">`).join("")}</div>
+    <button class="ghost" id="ldel" style="margin-top:16px">${t("del")}</button>`;
+  $("ldel").onclick=async()=>{if(!await ask(t("delPostQ"),t("del")))return;const oldIds=!r.data;try{for(let k=0;k<(r.photoCount||0);k++){await db.doc(`reports/${r.id}/photos/${pad(oldIds?k:k+1)}`).delete()} await db.doc("reports/"+r.id).delete();screen="home";render()}catch{toast(t("notSaved"))}};
+}
+init();
+}
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
