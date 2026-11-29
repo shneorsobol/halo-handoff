@@ -147,6 +147,7 @@ mark{background:color-mix(in srgb,var(--open) 40%,transparent);color:inherit;bor
 
 /* dock */
 .dock{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:20}
+.dock:empty{display:none}
 .dock button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:640px;margin:0 auto;min-height:60px;font-size:19px;border-radius:16px}
 .dock .ic{width:24px;height:24px}
 
@@ -440,17 +441,22 @@ ru:{tabWhere:"Техника",addSpot:"Отметить место",fixed:"Го�
 ka:{tabWhere:"აპარატურა",addSpot:"ადგილის შენახვა",fixed:"მზადაა",doneQ:"მონიშნოთ მზადაა?",fixedBy:"შეასრულა"}};
 for(const k in WX)Object.assign(LANGS[k],WX[k]);
 // plans
-const PLX={en:{tabPlans:"Plans",addPlan:"Add plans",planDept:"Which department?",noPlans:"No plans yet. Add the drawings for this event (PDF or photos).",allD:"All",planWorking:"Preparing page {n}…",planName:"Sheet name",planMove:"Change department",
+const PLX={en:{tabPlans:"Plans",addPlan:"Add plans",planDept:"Which department?",noPlans:"No plans yet.",allD:"All",planWorking:"Preparing page {n}…",planName:"Sheet name",planMove:"Change department",
  depts:{Lighting:"Lighting",Patch:"Patch",Video:"Video / Screens",Sound:"Sound",Rigging:"Rigging",Stage:"Stage",Floor:"Floor plan","3D":"3D",Other:"Other"}},
-es:{tabPlans:"Planos",addPlan:"Agregar planos",planDept:"¿Qué departamento?",noPlans:"Aún no hay planos. Agrega los dibujos de este evento (PDF o fotos).",allD:"Todos",planWorking:"Preparando página {n}…",planName:"Nombre de la hoja",planMove:"Cambiar departamento",
+es:{tabPlans:"Planos",addPlan:"Agregar planos",planDept:"¿Qué departamento?",noPlans:"Aún no hay planos.",allD:"Todos",planWorking:"Preparando página {n}…",planName:"Nombre de la hoja",planMove:"Cambiar departamento",
  depts:{Lighting:"Luces",Patch:"Patch",Video:"Video / Pantallas",Sound:"Sonido",Rigging:"Rigging",Stage:"Escenario",Floor:"Planta","3D":"3D",Other:"Otro"}},
-he:{tabPlans:"תוכניות",addPlan:"הוספת תוכניות",planDept:"איזו מחלקה?",noPlans:"אין עדיין תוכניות. הוסף את השרטוטים של האירוע (PDF או תמונות).",allD:"הכל",planWorking:"מכין עמוד {n}…",planName:"שם הגיליון",planMove:"שינוי מחלקה",
+he:{tabPlans:"תוכניות",addPlan:"הוספת תוכניות",planDept:"איזו מחלקה?",noPlans:"אין עדיין תוכניות.",allD:"הכל",planWorking:"מכין עמוד {n}…",planName:"שם הגיליון",planMove:"שינוי מחלקה",
  depts:{Lighting:"תאורה",Patch:"פאץ׳",Video:"וידאו / מסכים",Sound:"סאונד",Rigging:"ריגינג",Stage:"במה",Floor:"תוכנית קומה","3D":"3D",Other:"אחר"}},
-ru:{tabPlans:"Планы",addPlan:"Добавить планы",planDept:"Какой отдел?",noPlans:"Планов пока нет. Добавьте чертежи события (PDF или фото).",allD:"Все",planWorking:"Готовлю страницу {n}…",planName:"Название листа",planMove:"Сменить отдел",
+ru:{tabPlans:"Планы",addPlan:"Добавить планы",planDept:"Какой отдел?",noPlans:"Планов пока нет.",allD:"Все",planWorking:"Готовлю страницу {n}…",planName:"Название листа",planMove:"Сменить отдел",
  depts:{Lighting:"Свет",Patch:"Патч",Video:"Видео / Экраны",Sound:"Звук",Rigging:"Риггинг",Stage:"Сцена",Floor:"План зала","3D":"3D",Other:"Другое"}},
-ka:{tabPlans:"გეგმები",addPlan:"გეგმების დამატება",planDept:"რომელი განყოფილება?",noPlans:"გეგმები ჯერ არ არის. დაამატეთ ღონისძიების ნახაზები (PDF ან ფოტო).",allD:"ყველა",planWorking:"ვამზადებ გვერდს {n}…",planName:"ფურცლის სახელი",planMove:"განყოფილების შეცვლა",
+ka:{tabPlans:"გეგმები",addPlan:"გეგმების დამატება",planDept:"რომელი განყოფილება?",noPlans:"გეგმები ჯერ არ არის.",allD:"ყველა",planWorking:"ვამზადებ გვერდს {n}…",planName:"ფურცლის სახელი",planMove:"განყოფილების შეცვლა",
  depts:{Lighting:"განათება",Patch:"პაჩი",Video:"ვიდეო / ეკრანები",Sound:"ხმა",Rigging:"რიგინგი",Stage:"სცენა",Floor:"დარბაზის გეგმა","3D":"3D",Other:"სხვა"}}};
 for(const k in PLX)Object.assign(LANGS[k],PLX[k]);
+const AX={en:{adminCode:"Manager code (managers only)",adminOn:"Manager access is on",adminBad:"Wrong manager code"},es:{adminCode:"Código de encargado (solo encargados)",adminOn:"Acceso de encargado activado",adminBad:"Código de encargado incorrecto"},
+he:{adminCode:"קוד מנהל (למנהלים בלבד)",adminOn:"הרשאת מנהל פעילה",adminBad:"קוד מנהל שגוי"},ru:{adminCode:"Код менеджера (только для менеджеров)",adminOn:"Доступ менеджера включён",adminBad:"Неверный код менеджера"},ka:{adminCode:"მენეჯერის კოდი (მხოლოდ მენეჯერებისთვის)",adminOn:"მენეჯერის წვდომა ჩართულია",adminBad:"მენეჯერის კოდი არასწორია"}};
+for(const k in AX)Object.assign(LANGS[k],AX[k]);
+const isAdmin=()=>!!(me&&me.admin);
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const DEPTS=["Lighting","Patch","Video","Sound","Rigging","Stage","Floor","3D","Other"];
 let L=(()=>{try{const s=localStorage.getItem("halo_lang");if(s&&LANGS[s])return s}catch{} const n=(navigator.language||"en").slice(0,2);return LANGS[n]?n:(n==="iw"?"he":"en")})();
 const t=k=>LANGS[L][k]??LANGS.en[k]??k;
@@ -490,7 +496,7 @@ let me=(()=>{try{return JSON.parse(localStorage.getItem("halo_me")||"null")}catc
 let crew={};
 const newId=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 function myName(){return me?.name||""}
-function saveMe(p){me=p;try{localStorage.setItem("halo_me",JSON.stringify(p));localStorage.setItem("halo_name",p.name)}catch{} crew[p.id]={name:p.name,role:p.role||"",photo:p.photo||""}; if(db)db.doc("crew/"+p.id).set({name:p.name,role:p.role||"",photo:p.photo||"",ts:Date.now()}).catch(()=>{}); drawMe();}
+function saveMe(p){me=p;try{localStorage.setItem("halo_me",JSON.stringify(p));localStorage.setItem("halo_name",p.name)}catch{} crew[p.id]={name:p.name,role:p.role||"",photo:p.photo||"",admin:!!p.admin}; if(db)db.doc("crew/"+p.id).set({name:p.name,role:p.role||"",photo:p.photo||"",admin:!!p.admin,ts:Date.now()}).catch(()=>{}); drawMe();}
 const HUES=["#8c1a2c","#6b7a2a","#a9651e","#2f6f6a","#5a4a8a","#8a4a6a","#4a6a8a"];
 function av(id,name,cls=""){const c=crew[id],n=String(c?.name||name||"?").trim(),ph=c?.photo;let x=0;for(const ch of String(id||n))x=(x*31+ch.charCodeAt(0))>>>0;
   return ph&&/^data:image\//.test(ph)?`<img class="av ${cls}" src="${esc(ph)}" alt="">`:`<i class="av ${cls}" style="background:${HUES[x%HUES.length]}">${esc(n.slice(0,1).toUpperCase())}</i>`}
@@ -498,18 +504,22 @@ function who(id,name){const n=crew[id]?.name||name;return n?`<span class="who">$
 function drawMe(){const b=$("meBtn"); if(b){b.hidden=!me; b.innerHTML=me?av(me.id,me.name):""; b.setAttribute("aria-label",t("profile"))}}
 async function avatar(file){const bmp=await createImageBitmap(file),s=Math.min(bmp.width,bmp.height),cv=document.createElement("canvas");cv.width=cv.height=96;cv.getContext("2d").drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,96,96);return cv.toDataURL("image/jpeg",.8)}
 function profileScreen(first){return new Promise(res=>{
-  let ph=me?.photo||"",n=me?.name||"",r=me?.role||"";
+  let ph=me?.photo||"",n=me?.name||"",r=me?.role||"",ac="";
   const g=document.createElement("form"); g.id="prof"; g.autocomplete="off";
   const draw=()=>{g.innerHTML=`<div class="sheet-t" style="font-size:28px;margin:0">${t("profile")}</div><p class="muted" style="margin:0 0 6px">${t("profSub")}</p>
     <label class="pf-ph">${ph?`<img src="${esc(ph)}" alt="">`:`<i>${ic("camera")}</i>`}<span>${t("addPhoto")}</span><input type="file" accept="image/*" id="pfFile"></label>
     <label class="lbl" for="pfN">${t("yourName")}</label><input type="text" id="pfN" value="${esc(n)}">
     <label class="lbl" for="pfR">${t("role")}</label><input type="text" id="pfR" placeholder="${esc(t("rolePh"))}" value="${esc(r)}">
+    ${me?.admin?`<p class="muted" style="margin:16px 2px 0;color:var(--ok)">${t("adminOn")}</p>`:`<label class="lbl" for="pfA">${t("adminCode")}</label><input type="text" id="pfA" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(ac)}">`}
     <button class="primary" type="submit" style="margin-top:18px">${t("save")}</button>${first?"":`<button class="ghost" type="button" id="pfX">${t("cancel")}</button>`}`;
+    const pa=g.querySelector("#pfA"); if(pa)pa.oninput=e=>ac=e.target.value;
     g.querySelector("#pfN").oninput=e=>n=e.target.value; g.querySelector("#pfR").oninput=e=>r=e.target.value;
     g.querySelector("#pfFile").onchange=async e=>{const f=e.target.files[0]; if(!f)return; try{ph=await avatar(f)}catch{} draw()};
     const x=g.querySelector("#pfX"); if(x)x.onclick=()=>{g.remove();res(false)};};
   draw(); document.body.appendChild(g);
-  g.onsubmit=e=>{e.preventDefault(); if(!n.trim()){g.querySelector("#pfN").focus();return} saveMe({id:me?.id||newId(),name:n.trim(),role:r.trim(),photo:ph}); g.remove(); render(); res(true)};
+  g.onsubmit=async e=>{e.preventDefault(); if(!n.trim()){g.querySelector("#pfN").focus();return}
+    let adm=!!me?.admin; if(ac.trim()){ const H=(window.HALO_CONFIG||{}).ADMIN_HASH; if(H&&await sha(ac.trim().toLowerCase())===H){adm=true;toast(t("adminOn"))} else {toast(t("adminBad"));return} }
+    saveMe({id:me?.id||newId(),name:n.trim(),role:r.trim(),photo:ph,admin:adm}); g.remove(); render(); res(true)};
 })}
 function crewSheet(){const list=Object.entries(crew).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
   const o=sheet(`<div class="sheet-t">${t("crew")} <span class="n" style="font-weight:400;color:var(--muted)">${list.length}</span></div><div class="crewl">${list.map(([id,c])=>`<div class="crow">${av(id,c.name,"lg")}<span><b>${esc(c.name)}</b>${c.role?`<small>${esc(c.role)}</small>`:""}</span></div>`).join("")}</div><button class="sbtn primary" data-a="e">${t("profile")}</button><button class="sbtn ghost" data-a="x">${t("close")}</button>`);
@@ -644,7 +654,7 @@ function eventView(){
     ${head?`<p class="headline">${esc(head)}</p>`:""}
     <div class="tabs" role="tablist"><button role="tab" aria-selected="${tab==="status"}" data-tab="status">${ic("list")}${t("tabStatus")}</button><button role="tab" aria-selected="${tab==="where"}" data-tab="where">${ic("pin")}${t("tabWhere")} <em>${spots.length||""}</em></button><button role="tab" aria-selected="${tab==="plans"}" data-tab="plans">${ic("sheet")}${t("tabPlans")} <em>${plans.length||""}</em></button></div>
     <div id="tabBody"></div>
-    <div class="dock">${tab==="status"?`<button class="primary" id="add">${ic("camera")}${t("add")}</button>`:tab==="plans"?`<button class="primary" id="addPlan">${ic("plus")}${t("addPlan")}</button><input type="file" id="planFile" accept="image/*,application/pdf,.pdf" multiple hidden>`:`<button class="primary" id="addSpot">${ic("pin")}${t("addSpot")}</button>`}</div>`;
+    <div class="dock">${tab==="status"?`<button class="primary" id="add">${ic("camera")}${t("add")}</button>`:tab==="plans"?(isAdmin()?`<button class="primary" id="addPlan">${ic("plus")}${t("addPlan")}</button><input type="file" id="planFile" accept="image/*,application/pdf,.pdf" multiple hidden>`:""):`<button class="primary" id="addSpot">${ic("pin")}${t("addSpot")}</button>`}</div>`;
   $("addPlan")&&($("addPlan").onclick=()=>$("planFile").click(), $("planFile").onchange=e=>addPlans(e.target.files));
   view.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;editing=null;render()});
   $("add")&&($("add").onclick=()=>{draft={text:"",photos:[]};screen="new";render();window.scrollTo(0,0)});
@@ -658,7 +668,7 @@ function eventView(){
     ${O.length?`<div class="sec open">${dot("open")}${t("sec_open")} <span class="n">${O.length}</span></div>${O.map(itemRow).join("")}`:""}
     ${!all.length?`<div class="empty" style="margin-top:18px">${t("nothing")}</div>`:""}
     ${R.length?`<button class="ghost togdone" id="toggleDone">${dot("ready")} ${showDone?t("hideDone"):t("showDone")} (${R.length})</button>${showDone?R.map(itemRow).join(""):""}`:""}
-    ${posts.length?`<details class="hist"><summary class="muted">${t("updates")} (${posts.length})</summary>${posts.map(p=>`<div class="hrow"><span>${who(p.byId,p.by)} ${when(p.ts)} · ${(p.data?.items||[]).length} ${t("items")}</span><button class="ghost" data-delpost="${esc(p.id)}">${t("del")}</button></div>`).join("")}<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost" id="rename">${t("rename")}</button><button class="ghost" id="redate">${t("changeDate")}</button><button class="ghost" id="copyAll">${ic("copy")} ${t("copy")}</button></div></details>`:""}`;
+    ${posts.length?`<details class="hist"><summary class="muted">${t("updates")} (${posts.length})</summary>${posts.map(p=>`<div class="hrow"><span>${who(p.byId,p.by)} ${when(p.ts)} · ${(p.data?.items||[]).length} ${t("items")}</span><button class="ghost" data-delpost="${esc(p.id)}">${t("del")}</button></div>`).join("")}<div style="display:flex;gap:8px;margin-top:10px">${isAdmin()?`<button class="ghost" id="rename">${t("rename")}</button><button class="ghost" id="redate">${t("changeDate")}</button>`:""}<button class="ghost" id="copyAll">${ic("copy")} ${t("copy")}</button></div></details>`:""}`;
   $("walk")&&($("walk").onclick=()=>stories(openList));
   $("copyAll")&&($("copyAll").onclick=()=>copyText(eventText()));
   $("toggleDone")&&($("toggleDone").onclick=()=>{showDone=!showDone;render()});
@@ -733,7 +743,7 @@ async function addPlans(files){
 async function openPlan(id){
   const p=plans.find(x=>x.id===id); if(!p) return; let z=1;
   const o=document.createElement("div"); o.className="pv";
-  o.innerHTML=`<div class="pv-bar"><button class="ghost pill" data-a="x">${ic("back","flip")}${t("back")}</button><span><small>${esc(dn(p.dept))}</small><b>${esc(p.title||"")}</b></span><button class="ghost pill" data-a="m" aria-label="${esc(t("planMove"))}">${ic("pen")}</button></div>
+  o.innerHTML=`<div class="pv-bar"><button class="ghost pill" data-a="x">${ic("back","flip")}${t("back")}</button><span><small>${esc(dn(p.dept))}</small><b>${esc(p.title||"")}</b></span>${isAdmin()?`<button class="ghost pill" data-a="m" aria-label="${esc(t("planMove"))}">${ic("pen")}</button>`:""}</div>
     <div class="pv-body"><img src="${esc(okImg(planImg[id])||okImg(p.th))}" alt="${esc(p.title||"")}"></div><div class="pv-zoom"><button data-z="-1" aria-label="-">−</button><button data-z="1" aria-label="+">+</button></div>`;
   document.body.appendChild(o);
   const body=o.querySelector(".pv-body"), img=body.querySelector("img");
@@ -741,7 +751,7 @@ async function openPlan(id){
   o.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>setZ(z*(+b.dataset.z>0?1.6:1/1.6)));
   img.ondblclick=()=>setZ(z>1?1:3);
   o.querySelector('[data-a="x"]').onclick=()=>o.remove();
-  o.querySelector('[data-a="m"]').onclick=()=>{const s=sheet(`<div class="sheet-t">${esc(p.title||"")}</div><button class="sbtn" data-a="r">${t("planName")}</button><button class="sbtn" data-a="d">${t("planMove")}</button><button class="sbtn ghost" data-a="del">${t("del")}</button><button class="sbtn ghost" data-a="x">${t("close")}</button>`);
+  const mb=o.querySelector('[data-a="m"]'); if(mb) mb.onclick=()=>{const s=sheet(`<div class="sheet-t">${esc(p.title||"")}</div><button class="sbtn" data-a="r">${t("planName")}</button><button class="sbtn" data-a="d">${t("planMove")}</button><button class="sbtn ghost" data-a="del">${t("del")}</button><button class="sbtn ghost" data-a="x">${t("close")}</button>`);
     s.querySelector('[data-a="x"]').onclick=()=>s.remove();
     s.querySelector('[data-a="r"]').onclick=async()=>{s.remove();const n=await askText(t("planName"),p.title||"");if(n&&n.trim()){p.title=n.trim();o.querySelector(".pv-bar b").textContent=p.title;db.doc(`events/${ev.id}/plans/${id}`).update({title:p.title}).catch(()=>toast(t("notSaved")));render()}};
     s.querySelector('[data-a="d"]').onclick=async()=>{s.remove();const d=await pickDept();if(d){p.dept=d;o.querySelector(".pv-bar small").textContent=dn(d);db.doc(`events/${ev.id}/plans/${id}`).update({dept:d}).catch(()=>toast(t("notSaved")));render()}};
@@ -781,13 +791,13 @@ function spotForm(){
     ${rooms.length?`<div class="rooms">${rooms.map(r=>`<button data-room="${esc(r)}" aria-pressed="${r===sdraft.room}">${esc(r)}</button>`).join("")}</div>`:""}
     <label class="lbl">${t("spotPhoto")}</label>
     <label class="snap ${sdraft.photo?"has":""}" style="margin-top:0">${sdraft.photo?`<img src="${sdraft.photo.url}" alt="">`:`${ic("camera")}${t("snap")}`}<input type="file" id="scam" accept="image/*" capture="environment"></label>
-    <div class="alt"><label>${t("gallery")}<input type="file" id="spic" accept="image/*"></label></div>
+    <div class="alt"><label>${t("gallery")}<input type="file" id="spic" accept="image/*,video/*"></label></div>
     <button class="ghost gpsb" id="gps">${ic("pin")}<span>${sdraft.geo?t("gpsOk").replace("{n}",Math.round(sdraft.geo.acc)):t("gpsGet")}</span></button>
     <label class="lbl" for="sn">${t("spot")}</label><textarea id="sn" placeholder="${esc(t("spotPh"))}" style="min-height:70px">${esc(sdraft.note)}</textarea>
     <div class="dock"><button class="primary" id="ssave">${ic("pin")}${t("save")}</button></div>`;
   $("si").oninput=e=>sdraft.item=e.target.value; $("sr").oninput=e=>sdraft.room=e.target.value; $("sn").oninput=e=>sdraft.note=e.target.value;
   view.querySelectorAll("[data-room]").forEach(b=>b.onclick=()=>{sdraft.room=b.dataset.room;render()});
-  const pick=async e=>{const f=e.target.files[0]; if(!f) return; try{sdraft.photo=await shrink(f)}catch{} render();};
+  const pick=async e=>{const f=e.target.files[0]; if(!f) return; try{sdraft.photo=(f.type||"").startsWith("video/")?(await frames(f,1))[0]:await shrink(f)}catch{toast(t("notSaved"))} render();};
   $("scam").onchange=pick; $("spic").onchange=pick;
   $("ssave").onclick=saveSpot;
   const getGeo=()=>{ if(!navigator.geolocation) return; const b=$("gps"); if(b) b.lastChild.textContent=t("gpsWait");
@@ -1020,10 +1030,10 @@ async function captionPhotos(idx){
     const batch=idx.slice(s,s+B);
     setProgress(`${t("working")} ${s+1}–${s+batch.length} / ${idx.length}`);
     const prompt=`These are ${batch.length} photos from an event production site (audio, lighting, LED/video, power, rigging, stage), in this order: ${batch.map(i=>"#"+(i+1)).join(", ")}.
-For EACH photo, say in English what gear/area it shows and anything notable (damage, missing parts, loose/untaped cables, unfinished work, where things are stored). If a photo has red marks drawn on it, describe what is inside them. Only what's clearly visible. Max 20 words each.
+For EACH photo, say in English what gear it shows and where it is (room, wall, corner, next to what). Mention a problem ONLY if gear is clearly broken or the setup is clearly unsafe. Ignore the venue itself: floors, stains, dirt, mess, scuffs, packaging, people. If a photo has red marks drawn on it, describe what is inside them. Only what's clearly visible. Max 20 words each.
 Return ONLY JSON: {"photos":[{"n":<photo number>,"caption":"..."}]}`;
     try{ const r=await sample.json(prompt,{images:batch.map(i=>draft.photos[i].blob)}); (r.photos||[]).forEach(p=>{caps[+p.n]=p.caption||""}); }
-    catch(e){ for(const i of batch){ try{ const r=await sample.json(`Photo from an event production site. In max 20 English words: what it shows and what looks wrong or unfinished. Return ONLY JSON {"caption":"..."}`,{images:draft.photos[i].blob}); caps[i+1]=r.caption||""; }catch{} } }
+    catch(e){ for(const i of batch){ try{ const r=await sample.json(`Photo from an event production site. In max 20 English words: what gear it shows and where it is. Ignore floors, stains, dirt and mess. Return ONLY JSON {"caption":"..."}`,{images:draft.photos[i].blob}); caps[i+1]=r.caption||""; }catch{} } }
   }
   return caps;
 }
@@ -1049,13 +1059,15 @@ Notes may be written in any language (English, Spanish, Hebrew, Russian, Georgia
 
 How to write each photo's "text":
 - If the crew said something, clean it up.
-- If the crew said nothing, DESCRIBE WHAT THE PHOTO SHOWS and what looks wrong or unfinished. E.g. "Untaped cable run across stage left".
+- If the crew said nothing, DESCRIBE WHAT GEAR THE PHOTO SHOWS AND WHERE IT IS. E.g. "Cable trunks stacked by the kitchen door, left side".
+- DO NOT invent problems. The venue is not our job: never report floors, stains, dirt, mess, scuffs, packaging or clutter. Report a problem only if the crew said so, or gear is clearly broken, or the setup is clearly unsafe.
+- Photos or video frames that just show gear sitting somewhere mean "this is where the gear is": area "Storage/Truck", status "ready", text says what and where.
 - If there are red marks, say what is inside the marked area.
 - If crew set status "urgent" with no words, name the most likely problem you can see.
 - NEVER write about the report itself ("no details", "unclear", "needs review"). If you can't see a photo and the crew said nothing, return "".
 headline: one short sentence about the SITE. If nothing is known, return "".
 Field language, very short. Don't invent facts.
-status: if crew set it, KEEP it. If "not set": urgent = broken/unsafe/blocking, open = unfinished/to-do, ready = done/fine.
+status: if crew set it, KEEP it. If "not set": default to ready. Use urgent only for clearly broken gear or a clear safety hazard, open only when the crew says something is left to do.
 TRANSLATE every "text" and the headline into ALL 5 languages: en, es, he, ru, ka (Georgian). Keep case numbers, gear names and room names as written.
 Return ONLY JSON:
 {"headline":{"en":"","es":"","he":"","ru":"","ka":""},
