@@ -320,6 +320,24 @@ h1{font-family:var(--sten);font-weight:400;font-size:38px;letter-spacing:.01em;t
 .evrow{border-inline-start:3px solid color-mix(in srgb,var(--brand) 75%,var(--line))}
 button.fix:active{transform:scale(.93)}
 .tabs button[aria-selected=true]{box-shadow:0 6px 16px -10px #000}
+
+/* ---- plans ---- */
+.tabs{grid-template-columns:repeat(3,1fr)}.tabs button{font-size:15px;gap:6px;padding:11px 4px}.tabs button .ic{width:18px;height:18px}
+:lang(ka) .tabs button .ic,:lang(ru) .tabs button .ic{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:9px 14px;border-radius:99px;font-size:15px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--btn);color:var(--btn-text);border-color:transparent}.chips em{font-style:normal;opacity:.6;margin-inline-start:4px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pl{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:16px;background:var(--panel);border:1px solid var(--line);text-align:start;font-weight:400}
+.pl img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff}
+.pl span{display:flex;flex-direction:column;gap:2px;padding:10px 12px 12px}.pl small{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pl b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dgrid .sbtn{min-height:52px;font-size:16px}
+.pv{position:fixed;inset:0;z-index:60;background:#0b0909;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.pv-bar{display:flex;align-items:center;gap:10px;padding:10px 12px}.pv-bar span{flex:1;display:flex;flex-direction:column;line-height:1.2}.pv-bar small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pv-bar b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-body{flex:1;overflow:auto;background:#fff;direction:ltr;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+.pv-body img{display:block;width:100%;height:auto}
+.pv-zoom{position:absolute;inset-inline-end:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
+.pv-zoom button{width:54px;height:54px;border-radius:50%;font-size:26px;padding:0;background:#151011;color:#f4eee5;box-shadow:0 8px 20px -8px #000}
 </style>
 </head>
 <body>
@@ -421,6 +439,19 @@ he:{tabWhere:"ציוד",addSpot:"שמירת מיקום ציוד",fixed:"בוצע
 ru:{tabWhere:"Техника",addSpot:"Отметить место",fixed:"Готово",doneQ:"Отметить как готово?",fixedBy:"Выполнил(а)",noSpots:"Пока ничего не отмечено. Сохраните, куда поставили кейс или коробку."},
 ka:{tabWhere:"აპარატურა",addSpot:"ადგილის შენახვა",fixed:"მზადაა",doneQ:"მონიშნოთ მზადაა?",fixedBy:"შეასრულა"}};
 for(const k in WX)Object.assign(LANGS[k],WX[k]);
+// plans
+const PLX={en:{tabPlans:"Plans",addPlan:"Add plans",planDept:"Which department?",noPlans:"No plans yet. Add the drawings for this event (PDF or photos).",allD:"All",planWorking:"Preparing page {n}…",planName:"Sheet name",planMove:"Change department",
+ depts:{Lighting:"Lighting",Patch:"Patch",Video:"Video / Screens",Sound:"Sound",Rigging:"Rigging",Stage:"Stage",Floor:"Floor plan","3D":"3D",Other:"Other"}},
+es:{tabPlans:"Planos",addPlan:"Agregar planos",planDept:"¿Qué departamento?",noPlans:"Aún no hay planos. Agrega los dibujos de este evento (PDF o fotos).",allD:"Todos",planWorking:"Preparando página {n}…",planName:"Nombre de la hoja",planMove:"Cambiar departamento",
+ depts:{Lighting:"Luces",Patch:"Patch",Video:"Video / Pantallas",Sound:"Sonido",Rigging:"Rigging",Stage:"Escenario",Floor:"Planta","3D":"3D",Other:"Otro"}},
+he:{tabPlans:"תוכניות",addPlan:"הוספת תוכניות",planDept:"איזו מחלקה?",noPlans:"אין עדיין תוכניות. הוסף את השרטוטים של האירוע (PDF או תמונות).",allD:"הכל",planWorking:"מכין עמוד {n}…",planName:"שם הגיליון",planMove:"שינוי מחלקה",
+ depts:{Lighting:"תאורה",Patch:"פאץ׳",Video:"וידאו / מסכים",Sound:"סאונד",Rigging:"ריגינג",Stage:"במה",Floor:"תוכנית קומה","3D":"3D",Other:"אחר"}},
+ru:{tabPlans:"Планы",addPlan:"Добавить планы",planDept:"Какой отдел?",noPlans:"Планов пока нет. Добавьте чертежи события (PDF или фото).",allD:"Все",planWorking:"Готовлю страницу {n}…",planName:"Название листа",planMove:"Сменить отдел",
+ depts:{Lighting:"Свет",Patch:"Патч",Video:"Видео / Экраны",Sound:"Звук",Rigging:"Риггинг",Stage:"Сцена",Floor:"План зала","3D":"3D",Other:"Другое"}},
+ka:{tabPlans:"გეგმები",addPlan:"გეგმების დამატება",planDept:"რომელი განყოფილება?",noPlans:"გეგმები ჯერ არ არის. დაამატეთ ღონისძიების ნახაზები (PDF ან ფოტო).",allD:"ყველა",planWorking:"ვამზადებ გვერდს {n}…",planName:"ფურცლის სახელი",planMove:"განყოფილების შეცვლა",
+ depts:{Lighting:"განათება",Patch:"პაჩი",Video:"ვიდეო / ეკრანები",Sound:"ხმა",Rigging:"რიგინგი",Stage:"სცენა",Floor:"დარბაზის გეგმა","3D":"3D",Other:"სხვა"}}};
+for(const k in PLX)Object.assign(LANGS[k],PLX[k]);
+const DEPTS=["Lighting","Patch","Video","Sound","Rigging","Stage","Floor","3D","Other"];
 let L=(()=>{try{const s=localStorage.getItem("halo_lang");if(s&&LANGS[s])return s}catch{} const n=(navigator.language||"en").slice(0,2);return LANGS[n]?n:(n==="iw"?"he":"en")})();
 const t=k=>LANGS[L][k]??LANGS.en[k]??k;
 const area=a=>LANGS[L].areas[a]||a||"";
@@ -434,7 +465,7 @@ const view=$("view"), back=$("back");
 let db=null, sample=null, imgMax=0, vision=null;
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let events=LS.get("halo_c_events",[]), legacy=[], screen="home", tab="status";
-let ev=null, posts=[], spots=[], unsub=[];
+let ev=null, posts=[], spots=[], unsub=[], plans=[], planImg={}, pf="", planBusy="";
 let photoCache={}, spotPhoto={};
 let draft=null, sdraft=null, legacyId=null;
 let busy=false, progress="", editing=null, showDone=false, loading=false, zoomClose=null, legacyPhotos=[], q="";
@@ -556,11 +587,12 @@ async function createEvent(o){
 /* ---------- EVENT ---------- */
 function openEvent(id,seed){
   ev=seed||events.find(e=>e.id===id); if(!ev) return;
-  const cc=LS.get("halo_c_ev_"+id,null); posts=cc?.posts||[]; spots=cc?.spots||[]; editing=null; showDone=false; tab="status"; q=""; screen="event"; render(); window.scrollTo(0,0);
+  const cc=LS.get("halo_c_ev_"+id,null); posts=cc?.posts||[]; spots=cc?.spots||[]; plans=LS.get("halo_c_pl_"+id,[]); pf=""; editing=null; showDone=false; tab="status"; q=""; screen="event"; render(); window.scrollTo(0,0);
   unsub.forEach(f=>f&&f());
   unsub=[
     db.collection("events/"+id+"/posts").orderBy("ts","desc").limit(100).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...clone(d.data())})); LS.set("halo_c_ev_"+id,{posts,spots}); if(screen==="event") render(); loadPhotos();}),
-    db.collection("events/"+id+"/spots").orderBy("ts","desc").limit(300).onSnapshot(s=>{spots=s.docs.map(d=>({id:d.id,...clone(d.data())})); LS.set("halo_c_ev_"+id,{posts,spots}); if(screen==="event") render(); loadSpotPhotos();})
+    db.collection("events/"+id+"/spots").orderBy("ts","desc").limit(300).onSnapshot(s=>{spots=s.docs.map(d=>({id:d.id,...clone(d.data())})); LS.set("halo_c_ev_"+id,{posts,spots}); if(screen==="event") render(); loadSpotPhotos();}),
+    db.collection("events/"+id+"/plans").orderBy("ts","asc").limit(300).onSnapshot(s=>{plans=s.docs.map(d=>({id:d.id,...d.data()})); LS.set("halo_c_pl_"+id,plans); if(screen==="event"&&tab==="plans"&&!planBusy) render();})
   ];
 }
 async function loadPhotos(){
@@ -610,13 +642,15 @@ function eventView(){
     <div class="sub upd">${posts[0]?`${t("updated")}: ${when(posts[0].ts)}${posts[0].by?" · "+who(posts[0].byId,posts[0].by):""}`:t("noUpd")}</div>
     <div class="counts">${[["urgent",U.length],["open",O.length],["ready",R.length]].map(([k,n])=>`<div class="cnt ${k}${n?" has":""}"><b>${n}</b><span>${dot(k)}${t("n_"+k)}</span></div>`).join("")}</div>
     ${head?`<p class="headline">${esc(head)}</p>`:""}
-    <div class="tabs" role="tablist"><button role="tab" aria-selected="${tab==="status"}" data-tab="status">${ic("list")}${t("tabStatus")}</button><button role="tab" aria-selected="${tab==="where"}" data-tab="where">${ic("pin")}${t("tabWhere")} <em>${spots.length||""}</em></button></div>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="${tab==="status"}" data-tab="status">${ic("list")}${t("tabStatus")}</button><button role="tab" aria-selected="${tab==="where"}" data-tab="where">${ic("pin")}${t("tabWhere")} <em>${spots.length||""}</em></button><button role="tab" aria-selected="${tab==="plans"}" data-tab="plans">${ic("sheet")}${t("tabPlans")} <em>${plans.length||""}</em></button></div>
     <div id="tabBody"></div>
-    <div class="dock">${tab==="status"?`<button class="primary" id="add">${ic("camera")}${t("add")}</button>`:`<button class="primary" id="addSpot">${ic("pin")}${t("addSpot")}</button>`}</div>`;
+    <div class="dock">${tab==="status"?`<button class="primary" id="add">${ic("camera")}${t("add")}</button>`:tab==="plans"?`<button class="primary" id="addPlan">${ic("plus")}${t("addPlan")}</button><input type="file" id="planFile" accept="image/*,application/pdf,.pdf" multiple hidden>`:`<button class="primary" id="addSpot">${ic("pin")}${t("addSpot")}</button>`}</div>`;
+  $("addPlan")&&($("addPlan").onclick=()=>$("planFile").click(), $("planFile").onchange=e=>addPlans(e.target.files));
   view.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;editing=null;render()});
   $("add")&&($("add").onclick=()=>{draft={text:"",photos:[]};screen="new";render();window.scrollTo(0,0)});
   $("addSpot")&&($("addSpot").onclick=()=>{sdraft={item:"",room:"",note:"",photo:null};screen="spot";render();window.scrollTo(0,0)});
   if(tab==="where") return whereTab();
+  if(tab==="plans") return plansTab();
   const tb=$("tabBody");
   tb.innerHTML=`
     ${openList.length?`<button class="walk" id="walk"><span class="stack">${openList.slice(0,2).reverse().map(i=>{const f=(i.photos||[])[0],u=f?src(i.pid,f):"";return u?`<img src="${u}" alt="">`:`<i></i>`}).join("")}</span><span><b>${ic("play")} ${t("walk")} (${openList.length})</b><small>${t("walkSub")}</small></span>${ic("arrow","flip")}</button>`:""}
@@ -647,6 +681,73 @@ function eventView(){
 /* ---------- WHERE IS IT ---------- */
 function spotText(s,k){return tx(s[k+"x"],s[k])}
 function hi(s){const v=esc(s); if(!q) return v; const i=s.toLowerCase().indexOf(q.toLowerCase()); if(i<0) return v; return esc(s.slice(0,i))+"<mark>"+esc(s.slice(i,i+q.length))+"</mark>"+esc(s.slice(i+q.length))}
+/* ---------- PLANS ---------- */
+IC.sheet='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>';
+const dn=d=>(LANGS[L].depts||LANGS.en.depts)[d]||d;
+const okImg=u=>/^data:image\//.test(u||"")?u:"";
+function plansTab(){
+  const tb=$("tabBody");
+  if(planBusy){ tb.innerHTML=`<div class="busy"><div class="spin"></div><div id="pbusy">${esc(planBusy)}</div><p class="muted">${t("keepOpen")}</p></div>`; return; }
+  if(!plans.length){ tb.innerHTML=`<div class="empty">${t("noPlans")}</div>`; return; }
+  const used=DEPTS.filter(d=>plans.some(p=>p.dept===d)); if(pf&&!used.includes(pf)) pf="";
+  const list=plans.filter(p=>!pf||p.dept===pf).sort((a,b)=>DEPTS.indexOf(a.dept)-DEPTS.indexOf(b.dept)||a.ts-b.ts);
+  tb.innerHTML=`<div class="chips" role="group">${[["",t("allD"),plans.length],...used.map(d=>[d,dn(d),plans.filter(p=>p.dept===d).length])].map(([k,l,n])=>`<button data-pf="${esc(k)}" aria-pressed="${pf===k}">${esc(l)} <em>${n}</em></button>`).join("")}</div>
+    <div class="pgrid">${list.map(p=>`<button class="pl" data-plan="${esc(p.id)}"><img src="${esc(okImg(p.th))}" alt="" loading="lazy"><span><small>${esc(dn(p.dept))}</small><b>${esc(p.title||"")}</b></span></button>`).join("")}</div>`;
+  tb.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{pf=b.dataset.pf;render()});
+  tb.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>openPlan(b.dataset.plan));
+}
+function pickDept(){return new Promise(res=>{const o=sheet(`<div class="sheet-t">${t("planDept")}</div><div class="dgrid">${DEPTS.map(d=>`<button class="sbtn" data-d="${d}">${esc(dn(d))}</button>`).join("")}</div><button class="sbtn ghost" data-a="n">${t("cancel")}</button>`);
+  const done=v=>{o.remove();res(v)}; o.onclick=e=>{if(e.target===o)done("")}; o.querySelector('[data-a="n"]').onclick=()=>done(""); o.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>done(b.dataset.d));})}
+let pdfLib=null;
+function loadPdf(){return pdfLib||(pdfLib=new Promise((res,rej)=>{const V="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/",s=document.createElement("script");s.src=V+"pdf.min.js";
+  s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=V+"pdf.worker.min.js";res(window.pdfjsLib)};s.onerror=()=>{pdfLib=null;rej(new Error("pdf"))};document.head.appendChild(s)}))}
+async function savePlan(cv,title,dept){
+  const fit=(max,q)=>{const s=Math.min(1,max/Math.max(cv.width,cv.height)),c=document.createElement("canvas");c.width=Math.round(cv.width*s);c.height=Math.round(cv.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)};
+  let src=fit(2200,.78); if(src.length>900000) src=fit(1900,.62); if(src.length>900000) src=fit(1500,.55);
+  const ref=db.collection(`events/${ev.id}/plans`).doc();
+  await db.doc(`events/${ev.id}/planimgs/${ref.id}`).set({src});
+  await ref.set({title,dept,th:fit(360,.6),by:myName(),byId:me?.id||"",ts:Date.now()});
+  planImg[ref.id]=src;
+}
+async function addPlans(files){
+  files=[...(files||[])]; if(!files.length) return;
+  const dept=await pickDept(); if(!dept) return;
+  const say=s=>{planBusy=s;const e=$("pbusy");if(e)e.textContent=s;else render()};
+  say(t("saving")); let k=0, bad=0;
+  for(const f of files){ const base=f.name.replace(/\.[^.]+$/,"").slice(0,60);
+    try{
+      if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){
+        const lib=await loadPdf(), doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;
+        for(let i=1;i<=doc.numPages;i++){ say(t("planWorking").replace("{n}",++k));
+          const pg=await doc.getPage(i), v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(4,2200/Math.max(v0.width,v0.height))});
+          const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
+          await pg.render({canvasContext:cx,viewport:vp}).promise;
+          await savePlan(cv,doc.numPages>1?`${base} · ${i}`:base,dept); }
+      } else { say(t("planWorking").replace("{n}",++k));
+        const u=URL.createObjectURL(f); try{ const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+          const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext("2d").drawImage(im,0,0); await savePlan(cv,base,dept); } finally{URL.revokeObjectURL(u)} }
+    }catch(e){bad++}
+  }
+  planBusy=""; toast(bad?t("notSaved"):t("posted")); render();
+}
+async function openPlan(id){
+  const p=plans.find(x=>x.id===id); if(!p) return; let z=1;
+  const o=document.createElement("div"); o.className="pv";
+  o.innerHTML=`<div class="pv-bar"><button class="ghost pill" data-a="x">${ic("back","flip")}${t("back")}</button><span><small>${esc(dn(p.dept))}</small><b>${esc(p.title||"")}</b></span><button class="ghost pill" data-a="m" aria-label="${esc(t("planMove"))}">${ic("pen")}</button></div>
+    <div class="pv-body"><img src="${esc(okImg(planImg[id])||okImg(p.th))}" alt="${esc(p.title||"")}"></div><div class="pv-zoom"><button data-z="-1" aria-label="-">−</button><button data-z="1" aria-label="+">+</button></div>`;
+  document.body.appendChild(o);
+  const body=o.querySelector(".pv-body"), img=body.querySelector("img");
+  const setZ=n=>{const cx=(body.scrollLeft+body.clientWidth/2)/body.scrollWidth,cy=(body.scrollTop+body.clientHeight/2)/body.scrollHeight;z=Math.max(1,Math.min(8,n));img.style.width=(z*100)+"%";body.scrollLeft=cx*body.scrollWidth-body.clientWidth/2;body.scrollTop=cy*body.scrollHeight-body.clientHeight/2};
+  o.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>setZ(z*(+b.dataset.z>0?1.6:1/1.6)));
+  img.ondblclick=()=>setZ(z>1?1:3);
+  o.querySelector('[data-a="x"]').onclick=()=>o.remove();
+  o.querySelector('[data-a="m"]').onclick=()=>{const s=sheet(`<div class="sheet-t">${esc(p.title||"")}</div><button class="sbtn" data-a="r">${t("planName")}</button><button class="sbtn" data-a="d">${t("planMove")}</button><button class="sbtn ghost" data-a="del">${t("del")}</button><button class="sbtn ghost" data-a="x">${t("close")}</button>`);
+    s.querySelector('[data-a="x"]').onclick=()=>s.remove();
+    s.querySelector('[data-a="r"]').onclick=async()=>{s.remove();const n=await askText(t("planName"),p.title||"");if(n&&n.trim()){p.title=n.trim();o.querySelector(".pv-bar b").textContent=p.title;db.doc(`events/${ev.id}/plans/${id}`).update({title:p.title}).catch(()=>toast(t("notSaved")));render()}};
+    s.querySelector('[data-a="d"]').onclick=async()=>{s.remove();const d=await pickDept();if(d){p.dept=d;o.querySelector(".pv-bar small").textContent=dn(d);db.doc(`events/${ev.id}/plans/${id}`).update({dept:d}).catch(()=>toast(t("notSaved")));render()}};
+    s.querySelector('[data-a="del"]').onclick=async()=>{s.remove();o.remove();plans=plans.filter(x=>x.id!==id);render();try{await db.doc(`events/${ev.id}/planimgs/${id}`).delete().catch(()=>{});await db.doc(`events/${ev.id}/plans/${id}`).delete()}catch{toast(t("notSaved"))}};};
+  if(!planImg[id]){ try{const d=await db.doc(`events/${ev.id}/planimgs/${id}`).get(); if(d.exists&&okImg(d.data().src)){planImg[id]=d.data().src; img.src=planImg[id];}}catch{} }
+}
 function whereTab(){
   const tb=$("tabBody");
   const match=s=>{if(!q)return true;const hay=[s.item,s.note,s.room,...Object.values(s.itemx||{}),...Object.values(s.notex||{})].join(" ").toLowerCase();return hay.includes(q.toLowerCase())};
