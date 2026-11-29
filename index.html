@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://keiereexqlqwvngxegoc.supabase.co" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600&family=Rubik:wght@400;500;600;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600&family=Rubik:wght@400;500;600;700;800&family=Saira+Stencil+One&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: clear first. A tired crew member understands the state in 5 seconds, in their own language.
@@ -287,7 +287,7 @@ h1{font-size:34px;letter-spacing:-.01em}
 #splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 55% at 50% 45%,#3a0f18,#0e0c0c 70%);animation:spOut .3s 1.5s ease-in forwards}
 .sp-stage{position:relative;width:240px;height:320px}
 .sp-glow{position:absolute;left:50%;top:150px;width:200px;height:130px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,rgba(244,238,229,.75),rgba(244,238,229,0));opacity:0;animation:spGlow .9s .5s ease-out forwards}
-.sp-logo{position:absolute;left:20px;top:150px;width:200px;mix-blend-mode:screen;opacity:0;transform:translateY(40px) scale(.5);animation:spLogo .6s .55s cubic-bezier(.2,.9,.25,1.15) forwards}
+.sp-logo{position:absolute;left:20px;top:150px;width:200px;filter:drop-shadow(0 0 14px rgba(255,240,220,.55));opacity:0;transform:translateY(40px) scale(.5);animation:spLogo .6s .55s cubic-bezier(.2,.9,.25,1.15) forwards}
 .sp-case{position:absolute;left:0;top:170px;width:240px;animation:spDrop .3s cubic-bezier(.3,1.4,.5,1) both}
 .sp-lid{position:absolute;left:0;top:132px;width:240px;transform-origin:8px 44px;animation:spDrop .3s cubic-bezier(.3,1.4,.5,1) both,spLid .4s .35s cubic-bezier(.4,0,.2,1.3) forwards}
 @keyframes spDrop{from{opacity:0;translate:0 -40px}to{opacity:1;translate:0 0}}
@@ -339,20 +339,45 @@ button.fix:active{transform:scale(.93)}
 .pv-body img{display:block;width:100%;height:auto}
 .pv-zoom{position:absolute;inset-inline-end:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}
 .pv-zoom button{width:54px;height:54px;border-radius:50%;font-size:26px;padding:0;background:#151011;color:#f4eee5;box-shadow:0 8px 20px -8px #000}
+
+/* ---- v12: sharper, more current ---- */
+:lang(he) h1,:lang(ru) h1,:lang(ka) h1{font-weight:800;font-size:40px;letter-spacing:-.02em}
+.evh h1{font-weight:800;letter-spacing:-.015em}
+.tn-name{font-weight:800;font-size:34px;letter-spacing:-.02em}
+.tonight{border-radius:26px;padding:22px;background:linear-gradient(155deg,color-mix(in srgb,var(--brand) 62%,#000),color-mix(in srgb,var(--brand) 12%,var(--panel)) 62%);border-color:color-mix(in srgb,var(--brand) 85%,#fff 0%)}
+.tn-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.tn-stats>span{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.28);font-size:13px;font-weight:500;color:var(--muted);backdrop-filter:blur(6px)}
+.tn-stats b{font:400 30px/1 var(--sten);color:var(--muted)}
+.tn-stats .u.has b{color:var(--bad)}.tn-stats .o.has b{color:var(--open)}.tn-stats .r.has b{color:var(--ok)}.tn-stats .has{color:var(--text)}
+.newev{position:fixed;z-index:6;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-end:16px;width:auto;min-height:58px;padding:0 24px 0 20px;margin:0;border-radius:99px;font-size:17px;box-shadow:0 14px 34px -10px #000,0 0 0 1px rgba(0,0,0,.2)}
+.evrow{border-radius:20px;border-inline-start-width:1px;border-inline-start-color:var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,#fff 3%),var(--panel))}
+.cnt{border-radius:18px}.tabs{border-radius:18px}.tabs button{border-radius:14px}.sheet{border-radius:28px 28px 0 0}
+.sheet-bg{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+/* splash: lights fire out of the case */
+.sp-beam{position:absolute;left:50%;bottom:148px;width:150px;height:520px;margin-left:-75px;clip-path:polygon(50% 100%,0 0,100% 0);background:linear-gradient(to top,rgba(255,244,226,.9),rgba(255,244,226,0) 88%);filter:blur(5px);transform-origin:50% 100%;opacity:0;mix-blend-mode:screen}
+.sp-beam.b1{background:linear-gradient(to top,rgba(240,68,90,.85),rgba(240,68,90,0) 85%);animation:bm1 1.05s .5s cubic-bezier(.3,.7,.3,1) forwards}
+.sp-beam.b2{animation:bm2 1.05s .56s cubic-bezier(.3,.7,.3,1) forwards}
+.sp-beam.b3{background:linear-gradient(to top,rgba(240,169,60,.8),rgba(240,169,60,0) 85%);animation:bm3 1.05s .62s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes bm1{0%{opacity:0;transform:rotate(-6deg) scaleY(.2)}25%{opacity:.9}100%{opacity:.5;transform:rotate(-42deg) scaleY(1)}}
+@keyframes bm2{0%{opacity:0;transform:rotate(0) scaleY(.2)}25%{opacity:.95}60%{transform:rotate(8deg) scaleY(1)}100%{opacity:.55;transform:rotate(-4deg) scaleY(1)}}
+@keyframes bm3{0%{opacity:0;transform:rotate(6deg) scaleY(.2)}25%{opacity:.9}100%{opacity:.5;transform:rotate(40deg) scaleY(1)}}
+.sp-stage{animation:spBump .25s 1.1s ease-out}
+@keyframes spBump{50%{transform:scale(1.05)}}
+#splash{animation:spOut .3s 1.7s ease-in forwards}
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="sp-stage">
-<div class="sp-glow"></div>
+<i class="sp-beam b1"></i><i class="sp-beam b2"></i><i class="sp-beam b3"></i><div class="sp-glow"></div>
 <svg class="sp-lid" viewBox="0 0 240 46"><rect x="3" y="3" width="234" height="43" rx="6" fill="#7a1626" stroke="#d9d2c6" stroke-width="6"/><rect x="3" y="38" width="234" height="8" fill="#d9d2c6"/><circle cx="10" cy="10" r="9" fill="#f4eee5"/><circle cx="230" cy="10" r="9" fill="#f4eee5"/></svg>
-<img class="sp-logo" src="logo.png" alt="">
+<img class="sp-logo" src="logo-w.png" alt="">
 <svg class="sp-case" viewBox="0 0 240 150"><rect x="3" y="0" width="234" height="126" rx="6" fill="#8c1a2c" stroke="#d9d2c6" stroke-width="6"/><rect x="3" y="0" width="234" height="8" fill="#d9d2c6"/>
 <rect x="88" y="52" width="64" height="30" rx="5" fill="#5f0f1c" stroke="#d9d2c6" stroke-width="3"/><rect x="100" y="64" width="40" height="6" rx="3" fill="#d9d2c6"/>
 <g fill="#d9d2c6"><rect x="34" y="-4" width="26" height="30" rx="4"/><rect x="180" y="-4" width="26" height="30" rx="4"/></g><g fill="#5f0f1c"><circle cx="47" cy="12" r="6"/><circle cx="193" cy="12" r="6"/></g>
 <circle cx="10" cy="119" r="9" fill="#f4eee5"/><circle cx="230" cy="119" r="9" fill="#f4eee5"/>
 <g fill="#2a2223"><circle cx="46" cy="138" r="11"/><circle cx="194" cy="138" r="11"/></g><g fill="#6b6062"><circle cx="46" cy="138" r="4"/><circle cx="194" cy="138" r="4"/></g></svg>
 </div></div>
-<script>(function(){var s=document.getElementById("splash");if(!s)return;var k=function(){s.remove()};try{if(sessionStorage.getItem("halo_sp")){k();return}sessionStorage.setItem("halo_sp","1")}catch(e){}s.onclick=k;setTimeout(k,1850)})()</script>
+<script>(function(){var s=document.getElementById("splash");if(!s)return;var k=function(){s.remove()};try{if(sessionStorage.getItem("halo_sp")){k();return}sessionStorage.setItem("halo_sp","1")}catch(e){}s.onclick=k;setTimeout(k,2050)})()</script>
 
 <div class="wrap">
   <div class="bar"><button class="ghost pill" id="back" hidden></button><div class="brand" id="brand"><img src="logo.png" alt="HALO Productions"></div><span class="sp"></span><button class="mebtn" id="meBtn" hidden></button><button class="ghost pill" id="langBtn"></button></div>
@@ -567,7 +592,7 @@ function home(){
   const today=iso(Date.now());
   const T=events.filter(e=>evDate(e)===today), U=events.filter(e=>evDate(e)>today).sort((a,b)=>evDate(a).localeCompare(evDate(b))), P=events.filter(e=>evDate(e)<today).sort((a,b)=>evDate(b).localeCompare(evDate(a))||b.updatedAt-a.updatedAt);
   const row=e=>`<button class="evrow" data-ev="${esc(e.id)}">${dateBox(evDate(e))}<span class="evm"><b>${esc(e.name)}</b><span>${dayLabel(evDate(e))} · ${t("updated")} ${ago(e.updatedAt)}</span></span>${ic("arrow","flip")}</button>`;
-  const hero=e=>`<button class="tonight" data-ev="${esc(e.id)}"><span class="tn-top"><i class="live"></i>${t("today")}</span><b class="tn-name">${esc(e.name)}</b><span class="tn-foot">${t("updated")} ${ago(e.updatedAt)}${ic("arrow","flip")}</span></button>`;
+  const hero=e=>`<button class="tonight" data-ev="${esc(e.id)}"><span class="tn-top"><i class="live"></i>${t("today")}</span><b class="tn-name">${esc(e.name)}</b>${e.sum?`<span class="tn-stats"><span class="u ${e.sum.u?"has":""}"><b>${+e.sum.u||0}</b>${t("n_urgent")}</span><span class="o ${e.sum.o?"has":""}"><b>${+e.sum.o||0}</b>${t("n_open")}</span><span class="r ${e.sum.r?"has":""}"><b>${+e.sum.r||0}</b>${t("n_ready")}</span></span>`:""}<span class="tn-foot">${t("updated")} ${ago(e.updatedAt)}${ic("arrow","flip")}</span></button>`;
   const grp=(title,list,cls="")=>list.length?`<div class="h2 ${cls}">${title} <span class="n">${list.length}</span></div>${list.map(row).join("")}`:"";
   view.innerHTML=`<div><h1>${t("events")}</h1><div class="hello">${dayLabel(today)}</div></div>
     ${T.map(hero).join("")}
@@ -600,7 +625,7 @@ function openEvent(id,seed){
   const cc=LS.get("halo_c_ev_"+id,null); posts=cc?.posts||[]; spots=cc?.spots||[]; plans=LS.get("halo_c_pl_"+id,[]); pf=""; editing=null; showDone=false; tab="status"; q=""; screen="event"; render(); window.scrollTo(0,0);
   unsub.forEach(f=>f&&f());
   unsub=[
-    db.collection("events/"+id+"/posts").orderBy("ts","desc").limit(100).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...clone(d.data())})); LS.set("halo_c_ev_"+id,{posts,spots}); if(screen==="event") render(); loadPhotos();}),
+    db.collection("events/"+id+"/posts").orderBy("ts","desc").limit(100).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...clone(d.data())})); LS.set("halo_c_ev_"+id,{posts,spots}); {const a=allItems(),sum={u:a.filter(i=>i.status==="urgent").length,o:a.filter(i=>i.status==="open").length,r:a.filter(i=>i.status==="ready").length}; if(ev&&ev.id===id&&JSON.stringify(ev.sum||null)!==JSON.stringify(sum)){ev.sum=sum;db.doc("events/"+id).update({sum}).catch(()=>{})}} if(screen==="event") render(); loadPhotos();}),
     db.collection("events/"+id+"/spots").orderBy("ts","desc").limit(300).onSnapshot(s=>{spots=s.docs.map(d=>({id:d.id,...clone(d.data())})); LS.set("halo_c_ev_"+id,{posts,spots}); if(screen==="event") render(); loadSpotPhotos();}),
     db.collection("events/"+id+"/plans").orderBy("ts","asc").limit(300).onSnapshot(s=>{plans=s.docs.map(d=>({id:d.id,...d.data()})); LS.set("halo_c_pl_"+id,plans); if(screen==="event"&&tab==="plans"&&!planBusy) render();})
   ];
