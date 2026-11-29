@@ -226,6 +226,43 @@ label.sbtn{background:var(--ok);color:#111;font-weight:600}
 .mk-hint{color:#fff;opacity:.7;text-align:center;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));font-size:15px}
 .photos{display:grid;gap:8px;margin-top:12px}.photos img{width:100%;border-radius:12px;display:block}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}*{transition:none!important}}
+
+/* ---- polish layer ---- */
+body{background:
+  radial-gradient(120% 60% at 50% -10%,color-mix(in srgb,var(--brand) 34%,transparent),transparent 62%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+  var(--bg);background-attachment:fixed;min-height:100vh}
+h1{font-size:34px;letter-spacing:-.01em}
+.hello{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:15px;font-weight:500;margin-top:2px}
+.h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.evrow{border-radius:16px;padding:14px 16px;background:color-mix(in srgb,var(--panel) 86%,transparent);transition:border-color .15s,background-color .15s,transform .1s}
+.evrow:hover{border-color:color-mix(in srgb,var(--text) 28%,var(--line))}
+.evm b{color:var(--text)}
+.tonight{position:relative;display:block;width:100%;text-align:start;margin-top:18px;padding:20px;border-radius:22px;border:1px solid color-mix(in srgb,var(--brand) 70%,var(--line));
+  background:linear-gradient(160deg,color-mix(in srgb,var(--brand) 46%,var(--panel)),var(--panel) 70%);box-shadow:0 24px 60px -30px var(--brand);overflow:hidden}
+.tn-top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.live{width:9px;height:9px;border-radius:50%;background:var(--bad);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 70%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.tn-name{display:block;font:700 30px/1.1 Rubik,"Noto Sans Georgian",sans-serif;margin:12px 0 16px;overflow-wrap:anywhere}
+.tn-foot{display:flex;align-items:center;gap:10px;border-top:1px solid color-mix(in srgb,var(--text) 16%,transparent);padding-top:12px;font-size:15px;font-weight:500;color:color-mix(in srgb,var(--text) 82%,transparent)}
+.tn-foot .ic{margin-inline-start:auto}
+.today-db .db,.tonight .db{background:var(--brand);color:#fff}.tonight .db small{color:#fff;opacity:.8}
+.newev{border-radius:16px;margin-top:14px}
+#view>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) both}
+#view>*:nth-child(2){animation-delay:.04s}#view>*:nth-child(3){animation-delay:.08s}#view>*:nth-child(4){animation-delay:.12s}#view>*:nth-child(5){animation-delay:.16s}#view>*:nth-child(n+6){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#gate{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;padding:32px max(24px,calc(50vw - 200px));
+  background:radial-gradient(110% 60% at 50% 0%,color-mix(in srgb,var(--brand) 55%,transparent),transparent 65%),var(--bg)}
+#gate img{width:190px;border-radius:12px;align-self:center}
+.gate-t{align-self:center;font-size:13px;font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--muted);margin-bottom:26px}
+#gate label{font-size:14px;color:var(--muted)}
+#gate input{font-size:22px;text-align:center;letter-spacing:.2em;padding:16px;border-radius:16px}
+#gate button{min-height:58px;font-size:18px;border-radius:16px}
+#gateErr{min-height:20px;font-size:14px;color:var(--bad);text-align:center}
+#gate.shake input{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#view>*,.live,#gate.shake input{animation:none}}
 </style>
 </head>
 <body>
@@ -374,11 +411,13 @@ function home(){
   const today=iso(Date.now());
   const T=events.filter(e=>evDate(e)===today), U=events.filter(e=>evDate(e)>today).sort((a,b)=>evDate(a).localeCompare(evDate(b))), P=events.filter(e=>evDate(e)<today).sort((a,b)=>evDate(b).localeCompare(evDate(a))||b.updatedAt-a.updatedAt);
   const row=e=>`<button class="evrow" data-ev="${esc(e.id)}">${dateBox(evDate(e))}<span class="evm"><b>${esc(e.name)}</b><span>${dayLabel(evDate(e))} · ${t("updated")} ${ago(e.updatedAt)}</span></span>${ic("arrow","flip")}</button>`;
+  const hero=e=>`<button class="tonight" data-ev="${esc(e.id)}"><span class="tn-top"><i class="live"></i>${t("today")}</span><b class="tn-name">${esc(e.name)}</b><span class="tn-foot">${t("updated")} ${ago(e.updatedAt)}${ic("arrow","flip")}</span></button>`;
   const grp=(title,list,cls="")=>list.length?`<div class="h2 ${cls}">${title} <span class="n">${list.length}</span></div>${list.map(row).join("")}`:"";
-  view.innerHTML=`<h1>${t("events")}</h1>
+  view.innerHTML=`<div><h1>${t("events")}</h1><div class="hello">${dayLabel(today)}</div></div>
+    ${T.map(hero).join("")}
     <button class="primary newev" id="newEv">${ic("plus")}${t("newEvBtn")}</button>
     ${!events.length?`<div class="empty" style="margin-top:16px">${t("noEv")}</div>`:""}
-    ${grp(t("today"),T,"today")}${grp(t("upcoming"),U)}${grp(t("past"),P)}
+    ${grp(t("upcoming"),U)}${grp(t("past"),P)}
     ${legacy.length?`<details style="margin-top:24px"><summary class="muted">Old handoffs (${legacy.length})</summary><div style="margin-top:10px">${legacy.map(r=>`<button class="evrow" data-lg="${esc(r.id)}"><span class="evm"><b>${esc(r.name||"Untitled")}</b><span>${when(r.ts)}</span></span></button>`).join("")}</div></details>`:""}`;
   $("newEv").onclick=newEventSheet;
   view.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>openEvent(b.dataset.ev));

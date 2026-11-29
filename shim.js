@@ -4,15 +4,32 @@
   const C = window.HALO_CONFIG || {};
   if (!C.SUPABASE_URL || C.SUPABASE_URL.includes("PASTE") || !window.supabase) return;
 
-  // crew code gate: keeps random people who find the link out
+  // crew code gate: a branded screen, not a browser popup. The app waits on `gate`.
+  let gate = Promise.resolve();
   if (C.CREW_CODE) {
     let ok = false;
     try { ok = localStorage.getItem("halo_crew") === C.CREW_CODE; } catch {}
-    if (!ok) {
-      const v = prompt("Crew code / Código / קוד צוות / Код / კოდი");
-      if (v !== C.CREW_CODE) { document.addEventListener("DOMContentLoaded", () => { document.body.innerHTML = '<p style="font:18px sans-serif;color:#fff;padding:40px">Wrong crew code. Reload to try again.</p>'; }); return; }
-      try { localStorage.setItem("halo_crew", v); } catch {}
-    }
+    if (!ok) gate = new Promise((res) => {
+      const show = () => {
+        const g = document.createElement("form");
+        g.id = "gate"; g.autocomplete = "off";
+        g.innerHTML = '<img src="logo.png" alt="HALO Productions"><div class="gate-t">Handoff</div>' +
+          '<label for="gateIn">Crew code · Código · קוד צוות · Код · კოდი</label>' +
+          '<input id="gateIn" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="gateErr">' +
+          '<div id="gateErr" role="alert"></div><button class="primary" type="submit">Enter</button>';
+        document.body.appendChild(g);
+        const inp = g.querySelector("input");
+        setTimeout(() => inp.focus(), 50);
+        g.onsubmit = (e) => {
+          e.preventDefault();
+          if (inp.value.trim().toLowerCase() === String(C.CREW_CODE).toLowerCase()) {
+            try { localStorage.setItem("halo_crew", C.CREW_CODE); } catch {}
+            g.remove(); res();
+          } else { g.querySelector("#gateErr").textContent = "Wrong code · Código incorrecto · קוד שגוי · Неверный код"; g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake"); inp.select(); }
+        };
+      };
+      document.body ? show() : document.addEventListener("DOMContentLoaded", show);
+    });
   }
 
   const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
@@ -110,5 +127,5 @@
     },
   };
 
-  window.claude = { use: async (name) => name === "db" ? db : name === "sample" ? sample : null };
+  window.claude = { use: async (name) => { await gate; return name === "db" ? db : name === "sample" ? sample : null; } };
 })();
