@@ -1,8 +1,8 @@
 // Fill these in once. Then every crew phone uses the same data.
 window.HALO_CONFIG = {
-  SUPABASE_URL: "PASTE_SUPABASE_PROJECT_URL",
-  SUPABASE_ANON_KEY: "PASTE_SUPABASE_ANON_KEY",
-  GEMINI_KEY: "PASTE_GEMINI_API_KEY",
-  GEMINI_MODEL: "gemini-2.5-flash",
+  SUPABASE_URL: "https://keiereexqlqwvngxegoc.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_5Gl6YBdoQ2BE0Km2wDOseA_KA08Rvsc",
+  GEMINI_KEY: "", // kept in the database (row _config/ai), not in this public file
+  GEMINI_MODEL: "gemini-3.8-flash",
   CREW_CODE: "halo" // crew types this once on each phone
 };

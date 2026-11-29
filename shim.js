@@ -80,23 +80,35 @@
   const db = { collection: colRef, doc: docRef };
 
   const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
-  const sample = C.GEMINI_KEY && !C.GEMINI_KEY.includes("PASTE") ? {
+  let aiKey = C.GEMINI_KEY || "";
+  const getKey = async () => { if (!aiKey) { try { const d = await docRef("_config/ai").get(); aiKey = (d.exists && d.data().key) || ""; } catch {} } if (!aiKey) throw new Error("no AI key"); return aiKey; };
+  const sample = {
     async limits() { return { images: { maxCount: 8 } }; },
     async json(prompt, opts) {
       const imgs = opts?.images ? (Array.isArray(opts.images) ? opts.images : [opts.images]) : [];
       const parts = [{ text: prompt }];
       for (const b of imgs) parts.push({ inline_data: { mime_type: b.type || "image/jpeg", data: await toB64(b) } });
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${C.GEMINI_MODEL || "gemini-2.5-flash"}:generateContent?key=${C.GEMINI_KEY}`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }),
-      });
+      const base = "https://generativelanguage.googleapis.com/v1beta/models";
+      const H = { "Content-Type": "application/json", "x-goog-api-key": await getKey() };
+      const body = JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } });
+      const call = (m) => fetch(`${base}/${m}:generateContent`, { method: "POST", headers: H, body });
+      let model = C._model || C.GEMINI_MODEL || "gemini-3.8-flash";
+      let r = await call(model);
+      if (r.status === 404 || r.status === 400) {
+        // model name retired: ask Google which flash models this key can use, take the newest
+        try {
+          const l = await (await fetch(base + "?pageSize=200", { headers: H })).json();
+          const c = (l.models || []).filter((m) => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini-[\d.]+-flash$/.test(m.name)).map((m) => m.name.replace("models/", "")).sort((x, y) => parseFloat(y.split("-")[1]) - parseFloat(x.split("-")[1]));
+          if (c[0] && c[0] !== model) { C._model = model = c[0]; r = await call(model); }
+        } catch {}
+      }
       if (r.status === 429) { const e = new Error("rate limited"); e.code = "rate_limited"; throw e; }
       if (!r.ok) throw new Error("AI error " + r.status);
       const j = await r.json();
       const txt = j?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "{}";
       return JSON.parse(txt.replace(/^```json\s*|```$/g, ""));
     },
-  } : null;
+  };
 
   window.claude = { use: async (name) => name === "db" ? db : name === "sample" ? sample : null };
 })();

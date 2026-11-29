@@ -49,6 +49,7 @@ details summary{cursor:pointer}
 /* top bar */
 .bar{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
 .brand{display:flex;align-items:center;gap:8px;font:700 19px/1 Rubik;letter-spacing:.06em}
+.brand img{height:46px;width:auto;display:block;border-radius:8px}
 .brand i{width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent)}
 .bar .sp{flex:1}
 .pill{display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:99px;font-size:15px}
@@ -229,7 +230,7 @@ label.sbtn{background:var(--ok);color:#111;font-weight:600}
 </head>
 <body>
 <div class="wrap">
-  <div class="bar"><button class="ghost pill" id="back" hidden></button><div class="brand" id="brand"><i></i>HALO</div><span class="sp"></span><button class="ghost pill" id="langBtn"></button></div>
+  <div class="bar"><button class="ghost pill" id="back" hidden></button><div class="brand" id="brand"><img src="logo.png" alt="HALO Productions"></div><span class="sp"></span><button class="ghost pill" id="langBtn"></button></div>
   <div id="view"><p class="muted">…</p></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
