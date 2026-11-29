@@ -441,15 +441,15 @@ ru:{tabWhere:"Техника",addSpot:"Отметить место",fixed:"Го�
 ka:{tabWhere:"აპარატურა",addSpot:"ადგილის შენახვა",fixed:"მზადაა",doneQ:"მონიშნოთ მზადაა?",fixedBy:"შეასრულა"}};
 for(const k in WX)Object.assign(LANGS[k],WX[k]);
 // plans
-const PLX={en:{tabPlans:"Plans",addPlan:"Add plans",planDept:"Which department?",noPlans:"No plans yet.",allD:"All",planWorking:"Preparing page {n}…",planName:"Sheet name",planMove:"Change department",
+const PLX={en:{tabPlans:"Plans",addPlan:"Add plans",planDept:"Which department?",noPlans:"No plans yet.",allD:"All",planWorking:"Reading sheet {n}…",planName:"Sheet name",planMove:"Change department",
  depts:{Lighting:"Lighting",Patch:"Patch",Video:"Video / Screens",Sound:"Sound",Rigging:"Rigging",Stage:"Stage",Floor:"Floor plan","3D":"3D",Other:"Other"}},
-es:{tabPlans:"Planos",addPlan:"Agregar planos",planDept:"¿Qué departamento?",noPlans:"Aún no hay planos.",allD:"Todos",planWorking:"Preparando página {n}…",planName:"Nombre de la hoja",planMove:"Cambiar departamento",
+es:{tabPlans:"Planos",addPlan:"Agregar planos",planDept:"¿Qué departamento?",noPlans:"Aún no hay planos.",allD:"Todos",planWorking:"Leyendo hoja {n}…",planName:"Nombre de la hoja",planMove:"Cambiar departamento",
  depts:{Lighting:"Luces",Patch:"Patch",Video:"Video / Pantallas",Sound:"Sonido",Rigging:"Rigging",Stage:"Escenario",Floor:"Planta","3D":"3D",Other:"Otro"}},
-he:{tabPlans:"תוכניות",addPlan:"הוספת תוכניות",planDept:"איזו מחלקה?",noPlans:"אין עדיין תוכניות.",allD:"הכל",planWorking:"מכין עמוד {n}…",planName:"שם הגיליון",planMove:"שינוי מחלקה",
+he:{tabPlans:"תוכניות",addPlan:"הוספת תוכניות",planDept:"איזו מחלקה?",noPlans:"אין עדיין תוכניות.",allD:"הכל",planWorking:"קורא גיליון {n}…",planName:"שם הגיליון",planMove:"שינוי מחלקה",
  depts:{Lighting:"תאורה",Patch:"פאץ׳",Video:"וידאו / מסכים",Sound:"סאונד",Rigging:"ריגינג",Stage:"במה",Floor:"תוכנית קומה","3D":"3D",Other:"אחר"}},
-ru:{tabPlans:"Планы",addPlan:"Добавить планы",planDept:"Какой отдел?",noPlans:"Планов пока нет.",allD:"Все",planWorking:"Готовлю страницу {n}…",planName:"Название листа",planMove:"Сменить отдел",
+ru:{tabPlans:"Планы",addPlan:"Добавить планы",planDept:"Какой отдел?",noPlans:"Планов пока нет.",allD:"Все",planWorking:"Читаю лист {n}…",planName:"Название листа",planMove:"Сменить отдел",
  depts:{Lighting:"Свет",Patch:"Патч",Video:"Видео / Экраны",Sound:"Звук",Rigging:"Риггинг",Stage:"Сцена",Floor:"План зала","3D":"3D",Other:"Другое"}},
-ka:{tabPlans:"გეგმები",addPlan:"გეგმების დამატება",planDept:"რომელი განყოფილება?",noPlans:"გეგმები ჯერ არ არის.",allD:"ყველა",planWorking:"ვამზადებ გვერდს {n}…",planName:"ფურცლის სახელი",planMove:"განყოფილების შეცვლა",
+ka:{tabPlans:"გეგმები",addPlan:"გეგმების დამატება",planDept:"რომელი განყოფილება?",noPlans:"გეგმები ჯერ არ არის.",allD:"ყველა",planWorking:"ვკითხულობ ფურცელს {n}…",planName:"ფურცლის სახელი",planMove:"განყოფილების შეცვლა",
  depts:{Lighting:"განათება",Patch:"პაჩი",Video:"ვიდეო / ეკრანები",Sound:"ხმა",Rigging:"რიგინგი",Stage:"სცენა",Floor:"დარბაზის გეგმა","3D":"3D",Other:"სხვა"}}};
 for(const k in PLX)Object.assign(LANGS[k],PLX[k]);
 const AX={en:{adminCode:"Manager code (managers only)",adminOn:"Manager access is on",adminBad:"Wrong manager code"},es:{adminCode:"Código de encargado (solo encargados)",adminOn:"Acceso de encargado activado",adminBad:"Código de encargado incorrecto"},
@@ -712,32 +712,42 @@ let pdfLib=null;
 function loadPdf(){return pdfLib||(pdfLib=new Promise((res,rej)=>{const V="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/",s=document.createElement("script");s.src=V+"pdf.min.js";
   s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=V+"pdf.worker.min.js";res(window.pdfjsLib)};s.onerror=()=>{pdfLib=null;rej(new Error("pdf"))};document.head.appendChild(s)}))}
 async function savePlan(cv,title,dept){
-  const fit=(max,q)=>{const s=Math.min(1,max/Math.max(cv.width,cv.height)),c=document.createElement("canvas");c.width=Math.round(cv.width*s);c.height=Math.round(cv.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)};
-  let src=fit(2200,.78); if(src.length>900000) src=fit(1900,.62); if(src.length>900000) src=fit(1500,.55);
+  const fit=(max,q)=>{const s=Math.min(1,max/Math.max(cv.width,cv.height)),c=document.createElement("canvas");c.width=Math.round(cv.width*s);c.height=Math.round(cv.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0,c.width,c.height);return c};
+  // the AI reads the sheet: which department it belongs to and what its title block says
+  if(sample&&!dept){ try{ const blob=await new Promise(r=>fit(1300,1).toBlob(r,"image/jpeg",.7));
+      const r=await sample.json(`This is ONE sheet from an event production drawing set (AV, lighting, rigging). Decide which ONE department it belongs to:
+Lighting = lighting plot, fixture positions, fixture legend. Patch = tables of channels / DMX addresses / universes. Video = LED walls, screens, projection, video signal. Sound = speakers, consoles, audio. Rigging = truss, motors, rigging points, loads, pipes. Stage = stage decks, risers, stage heights. Floor = overall floor plan or room layout showing everything. 3D = rendered or perspective 3D views. Other = cover page, notes, anything else.
+If a sheet mixes things, pick what the sheet is mainly for. Also read the sheet title from the title block; if unreadable, describe the sheet in max 5 words.
+Return ONLY JSON: {"dept":"Lighting|Patch|Video|Sound|Rigging|Stage|Floor|3D|Other","title":"..."}`,{images:[blob]});
+      if(DEPTS.includes(r?.dept)) dept=r.dept; const tt=clean(r?.title||""); if(tt) title=tt.slice(0,70);
+    }catch{} }
+  dept=dept||"Other";
+  let src=fit(2200,1).toDataURL("image/jpeg",.78); if(src.length>900000) src=fit(1900,1).toDataURL("image/jpeg",.62); if(src.length>900000) src=fit(1500,1).toDataURL("image/jpeg",.55);
   const ref=db.collection(`events/${ev.id}/plans`).doc();
   await db.doc(`events/${ev.id}/planimgs/${ref.id}`).set({src});
-  await ref.set({title,dept,th:fit(360,.6),by:myName(),byId:me?.id||"",ts:Date.now()});
+  await ref.set({title,dept,th:fit(360,1).toDataURL("image/jpeg",.6),by:myName(),byId:me?.id||"",ts:Date.now()+(savePlan.n=(savePlan.n||0)+1)});
   planImg[ref.id]=src;
 }
 async function addPlans(files){
   files=[...(files||[])]; if(!files.length) return;
-  const dept=await pickDept(); if(!dept) return;
-  const say=s=>{planBusy=s;const e=$("pbusy");if(e)e.textContent=s;else render()};
-  say(t("saving")); let k=0, bad=0;
+  const dept=sample?"":await pickDept(); if(!sample&&!dept) return;
+  let done=0,total=0,bad=0; const say=()=>{planBusy=t("planWorking").replace("{n}",total?`${Math.min(done+1,total)} / ${total}`:"…");const e=$("pbusy");if(e)e.textContent=planBusy;else render()};
+  say(); const run=[]; const push=async job=>{ while(run.length>=3) await Promise.race(run); const p=job().catch(()=>{bad++}).finally(()=>{done++;run.splice(run.indexOf(p),1);say()}); run.push(p); };
   for(const f of files){ const base=f.name.replace(/\.[^.]+$/,"").slice(0,60);
     try{
       if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){
-        const lib=await loadPdf(), doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;
-        for(let i=1;i<=doc.numPages;i++){ say(t("planWorking").replace("{n}",++k));
+        const lib=await loadPdf(), doc=await lib.getDocument({data:await f.arrayBuffer()}).promise; total+=doc.numPages; say();
+        for(let i=1;i<=doc.numPages;i++){
           const pg=await doc.getPage(i), v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(4,2200/Math.max(v0.width,v0.height))});
           const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);
           await pg.render({canvasContext:cx,viewport:vp}).promise;
-          await savePlan(cv,doc.numPages>1?`${base} · ${i}`:base,dept); }
-      } else { say(t("planWorking").replace("{n}",++k));
+          await push(()=>savePlan(cv,doc.numPages>1?`${base} · ${i}`:base,dept)); }
+      } else { total++; say();
         const u=URL.createObjectURL(f); try{ const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
-          const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext("2d").drawImage(im,0,0); await savePlan(cv,base,dept); } finally{URL.revokeObjectURL(u)} }
+          const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext("2d").drawImage(im,0,0); await push(()=>savePlan(cv,base,dept)); } finally{URL.revokeObjectURL(u)} }
     }catch(e){bad++}
   }
+  await Promise.all(run);
   planBusy=""; toast(bad?t("notSaved"):t("posted")); render();
 }
 async function openPlan(id){
