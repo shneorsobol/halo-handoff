@@ -108,17 +108,16 @@
       const base = "https://generativelanguage.googleapis.com/v1beta/models";
       const H = { "Content-Type": "application/json", "x-goog-api-key": await getKey() };
       const body = JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } });
-      const call = (m) => fetch(`${base}/${m}:generateContent`, { method: "POST", headers: H, body });
-      let model = C._model || C.GEMINI_MODEL || "gemini-3.8-flash";
-      let r = await call(model);
-      if (r.status === 404 || r.status === 400) {
-        // model name retired: ask Google which flash models this key can use, take the newest
-        try {
-          const l = await (await fetch(base + "?pageSize=200", { headers: H })).json();
-          const c = (l.models || []).filter((m) => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini-[\d.]+-flash$/.test(m.name)).map((m) => m.name.replace("models/", "")).sort((x, y) => parseFloat(y.split("-")[1]) - parseFloat(x.split("-")[1]));
-          if (c[0] && c[0] !== model) { C._model = model = c[0]; r = await call(model); }
-        } catch {}
+      // Try the fast model first; if Google is overloaded, slow, or retired the name, move down the list.
+      const call = (m) => fetch(`${base}/${m}:generateContent`, { method: "POST", headers: H, body, signal: AbortSignal.timeout(imgs.length ? 45000 : 25000) });
+      const chain = [...new Set([C._model, C.GEMINI_MODEL, "gemini-3.5-flash", "gemini-3.8-flash", "gemini-flash-latest"].filter(Boolean))];
+      let r = null;
+      for (const m of chain) {
+        try { r = await call(m); } catch { r = null; continue; }
+        if (r.ok) { C._model = m; break; }
+        if (r.status === 429) break;
       }
+      if (!r) throw new Error("AI is not answering. Try again in a minute.");
       if (r.status === 429) { const e = new Error("rate limited"); e.code = "rate_limited"; throw e; }
       if (!r.ok) throw new Error("AI error " + r.status);
       const j = await r.json();
