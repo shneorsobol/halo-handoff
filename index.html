@@ -526,8 +526,7 @@ ka:{instTap:"დააჭირეთ ნაბიჯს სურათის �
 for(const k in INX)Object.assign(LANGS[k],INX[k]);
 const isApp=()=>!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
 function instBody(root){ let k=/Android/i.test(navigator.userAgent)?"and":"ios", open=0;
-  const draw=()=>{root.innerHTML=`<div class="seg2" role="group"><button data-os="ios" aria-pressed="${k==="ios"}">iPhone</button><button data-os="and" aria-pressed="${k==="and"}">Android</button></div>
-    <ol class="inst">${[1,2,3].map(i=>`<li><button class="ist" data-st="${i}" aria-expanded="${open===i}"><b>${i}</b><span>${t(k+i)}</span>${k==="ios"?ic("arrow","chev"):""}</button>${k==="ios"&&open===i?`<img src="inst-ios-${i}.jpg" alt="">`:""}</li>`).join("")}</ol>
+  const draw=()=>{root.innerHTML=`<ol class="inst">${[1,2,3].map(i=>`<li><button class="ist" data-st="${i}" aria-expanded="${open===i}"><b>${i}</b><span>${t(k+i)}</span>${k==="ios"?ic("arrow","chev"):""}</button>${k==="ios"&&open===i?`<img src="inst-ios-${i}.jpg?v=2" alt="">`:""}</li>`).join("")}</ol>
     <p class="muted" style="margin:0 2px">${k==="ios"?t("instSaf")+" "+t("instTap"):""}</p>`;
     root.querySelectorAll("[data-os]").forEach(b=>b.onclick=()=>{k=b.dataset.os;open=0;draw()});
     root.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{if(k!=="ios")return;open=open===+b.dataset.st?0:+b.dataset.st;draw()});};
