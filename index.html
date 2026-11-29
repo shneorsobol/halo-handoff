@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="HALO">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://keiereexqlqwvngxegoc.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600&family=Rubik:wght@400;500;600;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: clear first. A tired crew member understands the state in 5 seconds, in their own language.
@@ -249,8 +250,8 @@ h1{font-size:34px;letter-spacing:-.01em}
 .tn-foot .ic{margin-inline-start:auto}
 .today-db .db,.tonight .db{background:var(--brand);color:#fff}.tonight .db small{color:#fff;opacity:.8}
 .newev{border-radius:16px;margin-top:14px}
-#view>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) both}
-#view>*:nth-child(2){animation-delay:.04s}#view>*:nth-child(3){animation-delay:.08s}#view>*:nth-child(4){animation-delay:.12s}#view>*:nth-child(5){animation-delay:.16s}#view>*:nth-child(n+6){animation-delay:.2s}
+#view.enter>*{animation:rise .24s cubic-bezier(.2,.7,.2,1) both}
+#view.enter>*:nth-child(2){animation-delay:.025s}#view.enter>*:nth-child(3){animation-delay:.05s}#view.enter>*:nth-child(4){animation-delay:.075s}#view.enter>*:nth-child(n+5){animation-delay:.1s}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #gate{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;padding:32px max(24px,calc(50vw - 200px));
   background:radial-gradient(110% 60% at 50% 0%,color-mix(in srgb,var(--brand) 55%,transparent),transparent 65%),var(--bg)}
@@ -262,7 +263,7 @@ h1{font-size:34px;letter-spacing:-.01em}
 #gateErr{min-height:20px;font-size:14px;color:var(--bad);text-align:center}
 #gate.shake input{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@media (prefers-reduced-motion:reduce){#view>*,.live,#gate.shake input{animation:none}}
+@media (prefers-reduced-motion:reduce){#view.enter>*,.live,#gate.shake input{animation:none}}
 
 /* ---- profiles ---- */
 .av{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;flex:none;object-fit:cover;color:#fff;font:600 12px/1 Rubik,"Noto Sans Georgian",sans-serif;font-style:normal}
@@ -282,18 +283,43 @@ h1{font-size:34px;letter-spacing:-.01em}
 .pf-ph input{position:absolute;opacity:0;width:1px;height:1px}
 
 /* ---- splash: a road case opens, HALO comes out ---- */
-#splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 55% at 50% 45%,#3a0f18,#0e0c0c 70%);animation:spOut .45s 2.15s ease-in forwards}
+#splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 55% at 50% 45%,#3a0f18,#0e0c0c 70%);animation:spOut .3s 1.5s ease-in forwards}
 .sp-stage{position:relative;width:240px;height:320px}
-.sp-glow{position:absolute;left:50%;top:150px;width:200px;height:130px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,rgba(244,238,229,.75),rgba(244,238,229,0));opacity:0;animation:spGlow 1.2s .75s ease-out forwards}
-.sp-logo{position:absolute;left:20px;top:150px;width:200px;mix-blend-mode:screen;opacity:0;transform:translateY(40px) scale(.5);animation:spLogo .8s .85s cubic-bezier(.2,.9,.25,1.15) forwards}
-.sp-case{position:absolute;left:0;top:170px;width:240px;animation:spDrop .45s cubic-bezier(.3,1.4,.5,1) both}
-.sp-lid{position:absolute;left:0;top:132px;width:240px;transform-origin:8px 44px;animation:spDrop .45s cubic-bezier(.3,1.4,.5,1) both,spLid .55s .55s cubic-bezier(.4,0,.2,1.3) forwards}
+.sp-glow{position:absolute;left:50%;top:150px;width:200px;height:130px;margin-left:-100px;border-radius:50%;background:radial-gradient(closest-side,rgba(244,238,229,.75),rgba(244,238,229,0));opacity:0;animation:spGlow .9s .5s ease-out forwards}
+.sp-logo{position:absolute;left:20px;top:150px;width:200px;mix-blend-mode:screen;opacity:0;transform:translateY(40px) scale(.5);animation:spLogo .6s .55s cubic-bezier(.2,.9,.25,1.15) forwards}
+.sp-case{position:absolute;left:0;top:170px;width:240px;animation:spDrop .3s cubic-bezier(.3,1.4,.5,1) both}
+.sp-lid{position:absolute;left:0;top:132px;width:240px;transform-origin:8px 44px;animation:spDrop .3s cubic-bezier(.3,1.4,.5,1) both,spLid .4s .35s cubic-bezier(.4,0,.2,1.3) forwards}
 @keyframes spDrop{from{opacity:0;translate:0 -40px}to{opacity:1;translate:0 0}}
 @keyframes spLid{to{transform:translate(-22px,-30px) rotate(-62deg)}}
 @keyframes spGlow{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:.55;transform:scale(1.5) translateY(-50px)}}
 @keyframes spLogo{to{opacity:1;transform:translateY(-150px) scale(1)}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#splash{display:none}}
+
+/* ---- character: stencil numerals, gaffer-tape labels, case hardware ---- */
+:root{--sten:"Saira Stencil One",Rubik,"Noto Sans Georgian",sans-serif;--tape:#e7dfd0}
+h1{font-family:var(--sten);font-weight:400;font-size:38px;letter-spacing:.01em;text-transform:uppercase}
+:lang(he) h1,:lang(ru) h1,:lang(ka) h1{font-family:Rubik,"Noto Sans Georgian",sans-serif;font-weight:700;font-size:34px;text-transform:none}
+.evh h1{font-family:Rubik,"Noto Sans Georgian",sans-serif;font-weight:700;font-size:30px;text-transform:none}
+.db b,.cnt b{font-family:var(--sten);font-weight:400}
+.db b{font-size:25px}.cnt b{font-size:46px}
+.db small{font-weight:600;letter-spacing:.08em}
+.h2{display:block;margin:30px 0 12px}
+.h2::after{display:none}
+.h2{width:max-content;max-width:100%;background:var(--tape);color:#1a1414;padding:5px 14px 5px 12px;font-weight:700;rotate:-1.2deg;box-shadow:0 6px 14px -8px #000;
+  clip-path:polygon(0 8%,2% 0,5% 10%,8% 0,100% 0,98% 30%,100% 55%,98% 80%,100% 100%,3% 100%,0 85%,2% 60%,0 35%)}
+.h2 .n{opacity:.55;margin-inline-start:6px}
+[dir=rtl] .h2{rotate:1.2deg}
+.tonight::before,.tonight::after{content:"";position:absolute;width:22px;height:22px;border:3px solid color-mix(in srgb,var(--tape) 80%,transparent);pointer-events:none}
+.tonight::before{top:9px;inset-inline-end:9px;border-inline-start:0;border-bottom:0;border-start-end-radius:8px}
+.tonight::after{bottom:9px;inset-inline-start:9px;border-inline-end:0;border-top:0;border-end-start-radius:8px}
+.tn-top{font-family:var(--sten);font-weight:400;font-size:15px;letter-spacing:.16em}
+:lang(he) .tn-top,:lang(ru) .tn-top,:lang(ka) .tn-top{font-family:inherit;font-weight:700}
+.evrow,.tonight,.sp-it,.walk,.cnt,.it{-webkit-tap-highlight-color:transparent}
+.evrow:active,.tonight:active,.sp-it:active{transform:scale(.985)}
+.evrow{border-inline-start:3px solid color-mix(in srgb,var(--brand) 75%,var(--line))}
+button.fix:active{transform:scale(.93)}
+.tabs button[aria-selected=true]{box-shadow:0 6px 16px -10px #000}
 </style>
 </head>
 <body>
@@ -307,7 +333,7 @@ h1{font-size:34px;letter-spacing:-.01em}
 <circle cx="10" cy="119" r="9" fill="#f4eee5"/><circle cx="230" cy="119" r="9" fill="#f4eee5"/>
 <g fill="#2a2223"><circle cx="46" cy="138" r="11"/><circle cx="194" cy="138" r="11"/></g><g fill="#6b6062"><circle cx="46" cy="138" r="4"/><circle cx="194" cy="138" r="4"/></g></svg>
 </div></div>
-<script>(function(){var s=document.getElementById("splash");if(!s)return;var k=function(){s.remove()};s.onclick=k;setTimeout(k,2700)})()</script>
+<script>(function(){var s=document.getElementById("splash");if(!s)return;var k=function(){s.remove()};try{if(sessionStorage.getItem("halo_sp")){k();return}sessionStorage.setItem("halo_sp","1")}catch(e){}s.onclick=k;setTimeout(k,1850)})()</script>
 
 <div class="wrap">
   <div class="bar"><button class="ghost pill" id="back" hidden></button><div class="brand" id="brand"><img src="logo.png" alt="HALO Productions"></div><span class="sp"></span><button class="mebtn" id="meBtn" hidden></button><button class="ghost pill" id="langBtn"></button></div>
@@ -406,7 +432,8 @@ applyLang();
 const $=id=>document.getElementById(id);
 const view=$("view"), back=$("back");
 let db=null, sample=null, imgMax=0, vision=null;
-let events=[], legacy=[], screen="home", tab="status";
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let events=LS.get("halo_c_events",[]), legacy=[], screen="home", tab="status";
 let ev=null, posts=[], spots=[], unsub=[];
 let photoCache={}, spotPhoto={};
 let draft=null, sdraft=null, legacyId=null;
@@ -468,7 +495,7 @@ async function init(){
   if(!db){view.innerHTML='<div class="empty">Saving isn\'t available in this view.</div>';return}
   if(!me){let old="";try{old=localStorage.getItem("halo_name")||""}catch{} if(old)saveMe({id:newId(),name:old,role:"",photo:""}); else await profileScreen(true);} else saveMe(me);
   db.collection("crew").orderBy("ts","desc").limit(200).onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());if(me&&!c[me.id])c[me.id]={name:me.name,role:me.role,photo:me.photo};crew=c;drawMe();if(screen==="home"||screen==="event")render();});
-  db.collection("events").orderBy("updatedAt","desc").limit(60).onSnapshot(s=>{events=s.docs.map(d=>({id:d.id,...d.data()})); if(screen==="home")render(); if(ev){const f=events.find(e=>e.id===ev.id); if(f) ev=f;}});
+  db.collection("events").orderBy("updatedAt","desc").limit(60).onSnapshot(s=>{events=s.docs.map(d=>({id:d.id,...d.data()})); LS.set("halo_c_events",events); if(screen==="home")render(); if(ev){const f=events.find(e=>e.id===ev.id); if(f) ev=f;}});
   db.collection("reports").orderBy("ts","desc").limit(30).onSnapshot(s=>{legacy=s.docs.map(d=>({id:d.id,...d.data()})); if(screen==="home")render();});
   render();
 }
@@ -484,7 +511,9 @@ back.onclick=async()=>{ if(busy) return;
   else if(screen==="event"||screen==="legacy"){ unsub.forEach(f=>f&&f()); unsub=[]; ev=null; screen="home"; }
   render(); window.scrollTo(0,0); };
 
+let lastKey="";
 function render(){ try{
+  const key=screen+"|"+(screen==="event"?tab+(ev?ev.id:""):""); view.classList.toggle("enter",key!==lastKey); lastKey=key;
   back.hidden = screen==="home";
   back.innerHTML=ic("back","flip")+t("back");
   $("brand").hidden = screen!=="home";
@@ -527,30 +556,31 @@ async function createEvent(o){
 /* ---------- EVENT ---------- */
 function openEvent(id,seed){
   ev=seed||events.find(e=>e.id===id); if(!ev) return;
-  posts=[]; spots=[]; editing=null; showDone=false; tab="status"; q=""; screen="event"; render(); window.scrollTo(0,0);
+  const cc=LS.get("halo_c_ev_"+id,null); posts=cc?.posts||[]; spots=cc?.spots||[]; editing=null; showDone=false; tab="status"; q=""; screen="event"; render(); window.scrollTo(0,0);
   unsub.forEach(f=>f&&f());
   unsub=[
-    db.collection("events/"+id+"/posts").orderBy("ts","desc").limit(100).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...clone(d.data())})); if(screen==="event") render(); loadPhotos();}),
-    db.collection("events/"+id+"/spots").orderBy("ts","desc").limit(300).onSnapshot(s=>{spots=s.docs.map(d=>({id:d.id,...clone(d.data())})); if(screen==="event") render(); loadSpotPhotos();})
+    db.collection("events/"+id+"/posts").orderBy("ts","desc").limit(100).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...clone(d.data())})); LS.set("halo_c_ev_"+id,{posts,spots}); if(screen==="event") render(); loadPhotos();}),
+    db.collection("events/"+id+"/spots").orderBy("ts","desc").limit(300).onSnapshot(s=>{spots=s.docs.map(d=>({id:d.id,...clone(d.data())})); LS.set("halo_c_ev_"+id,{posts,spots}); if(screen==="event") render(); loadSpotPhotos();})
   ];
 }
 async function loadPhotos(){
-  if(loading) return; loading=true;
-  try{
-    for(const p of posts){ const d=p.data||{items:[]};
-      const ns=new Set(); d.items.forEach(i=>(i.photos||[]).forEach(n=>ns.add(n)));
-      for(const n of [...ns].sort((a,b)=>a-b)){ const k=p.id+":"+n; if(photoCache[k]) continue;
-        try{ const s=await db.doc(`events/${ev.id}/posts/${p.id}/photos/${pad(n)}`).get(); photoCache[k]=s.exists?s.data():{missing:true}; }catch{ photoCache[k]={missing:true}; }
-        if(screen==="event") render();
-        if(!ev) return;
-      }
-    }
-  } finally { loading=false; }
+  if(loading) return; loading=true; const id=ev&&ev.id;
+  try{ await Promise.all(posts.map(async p=>{
+    const ns=new Set(); (p.data?.items||[]).forEach(i=>(i.photos||[]).forEach(n=>ns.add(n)));
+    const need=[...ns].filter(n=>!photoCache[p.id+":"+n]); if(!need.length) return;
+    const col=db.collection(`events/${id}/posts/${p.id}/photos`);
+    if(col.get){ try{ const r=await col.get(); r.docs.forEach(d=>{photoCache[p.id+":"+parseInt(String(d.id).slice(1),10)]=d.data()}); }catch{} need.forEach(n=>{const k=p.id+":"+n; if(!photoCache[k])photoCache[k]={missing:true}}); }
+    else for(const n of need){ const k=p.id+":"+n; try{ const s=await db.doc(`events/${id}/posts/${p.id}/photos/${pad(n)}`).get(); photoCache[k]=s.exists?s.data():{missing:true}; }catch{ photoCache[k]={missing:true}; } }
+    if(screen==="event"&&ev&&ev.id===id) render();
+  })); }finally{loading=false}
 }
 async function loadSpotPhotos(){
-  for(const s of spots){ if(spotPhoto[s.id]!==undefined||!s.hasPhoto) continue; spotPhoto[s.id]="";
-    try{ const d=await db.doc(`events/${ev.id}/spotphotos/${s.id}`).get(); spotPhoto[s.id]=d.exists?d.data().src:""; }catch{}
-    if(screen==="event"&&tab==="where") render(); if(!ev) return; }
+  const id=ev&&ev.id, need=spots.filter(s=>s.hasPhoto&&spotPhoto[s.id]===undefined); if(!need.length||!id) return;
+  need.forEach(s=>spotPhoto[s.id]="");
+  const col=db.collection(`events/${id}/spotphotos`);
+  if(col.get){ try{ const r=await col.get(); r.docs.forEach(d=>{spotPhoto[d.id]=d.data().src||""}); }catch{} }
+  else for(const s of need){ try{ const d=await db.doc(`events/${id}/spotphotos/${s.id}`).get(); spotPhoto[s.id]=d.exists?d.data().src:""; }catch{} }
+  if(screen==="event"&&tab==="where"&&ev&&ev.id===id) render();
 }
 function src(pid,n){const p=photoCache[pid+":"+n];return p&&!p.missing?p.src:""}
 function allItems(){const a=[];posts.forEach(p=>(p.data?.items||[]).forEach((it,idx)=>a.push({...it,pid:p.id,idx,ts:p.ts,by:p.by||"",byId:p.byId||""})));return a}
@@ -780,7 +810,8 @@ function markup(i){
   z.querySelector('[data-a="ok"]').onclick=async()=>{ if(strokes.length){ if(!ph.orig) ph.orig=ph.url; const r=await toJpeg(cv,cv.width,cv.height); ph.url=r.url; ph.blob=r.blob; ph.marked=true; } close(); render(); };
 }
 async function patchItem(pid,idx,ch,msg,quiet){
-  const p=posts.find(x=>x.id===pid); if(!p) return; const d=clone(p.data); if(ch.status==="ready"&&d.items[idx].status!=="ready")ch={...ch,doneBy:myName(),doneById:me?.id||"",doneTs:Date.now()}; Object.assign(d.items[idx],ch);
+  const p=posts.find(x=>x.id===pid); if(!p) return; const d=clone(p.data); if(ch.status==="ready"&&d.items[idx].status!=="ready"){try{navigator.vibrate&&navigator.vibrate(15)}catch{}}
+  if(ch.status==="ready"&&d.items[idx].status!=="ready")ch={...ch,doneBy:myName(),doneById:me?.id||"",doneTs:Date.now()}; Object.assign(d.items[idx],ch);
   p.data=d; if(!quiet) render();
   try{await db.doc(`events/${ev.id}/posts/${pid}`).update({data:d});toast(msg)}catch{toast(t("notSaved"))}
 }

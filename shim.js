@@ -72,6 +72,11 @@
       doc: (id) => docRef(path + "/" + (id || rid())),
       orderBy: (f, dir = "asc") => colRef(path, { f, dir }, lim),
       limit: (n) => colRef(path, order, n),
+      async get() {
+        const { data, error } = await sb.from(T).select("id,data").eq("parent", path);
+        if (error) throw error;
+        return { docs: (data || []).map(wrap) };
+      },
       onSnapshot(cb) {
         let dead = false;
         const load = async () => {
