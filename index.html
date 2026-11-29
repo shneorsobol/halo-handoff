@@ -383,6 +383,12 @@ button.cnt[aria-pressed=true]{border-color:var(--text);box-shadow:0 0 0 2px var(
 .inst{list-style:none;margin:4px 0 6px;padding:0;display:flex;flex-direction:column;gap:10px}
 .inst li{display:flex;align-items:center;gap:14px;background:var(--panel2);border-radius:16px;padding:14px;font-size:17px;line-height:1.3}
 .inst b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font:400 20px/1 var(--sten)}
+
+#inst{position:fixed;inset:0;z-index:150;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:32px max(22px,calc(50vw - 220px));
+  background:radial-gradient(110% 60% at 50% 0%,color-mix(in srgb,var(--brand) 50%,transparent),transparent 65%),var(--bg)}
+#inst img{width:170px;align-self:center}
+#inst .sheet-t{text-align:center}
+#inst button{min-height:54px;border-radius:16px;margin-top:10px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -501,13 +507,17 @@ he:{adminCode:"קוד מנהל (למנהלים בלבד)",adminOn:"הרשאת מ
 for(const k in AX)Object.assign(LANGS[k],AX[k]);
 const isAdmin=()=>!!(me&&me.admin);
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-const INX={en:{instT:"Put HALO on your home screen",ios1:"Tap the ☰ button at the bottom, then Share",ios2:"Scroll down and tap “Add to Home Screen”",ios3:"Tap Add. From now on, open HALO from your home screen.",and1:"Tap ⋮ at the top right",and2:"Tap “Install app” or “Add to Home screen”",and3:"Tap Install. From now on, open HALO from your home screen.",instOk:"Got it",instBtn:"How to install",instSaf:"On iPhone this only works in Safari."},
-es:{instT:"Pon HALO en tu pantalla de inicio",ios1:"Toca el botón ☰ abajo y luego Compartir",ios2:"Baja y toca “Agregar a inicio”",ios3:"Toca Agregar. Desde ahora abre HALO desde tu pantalla de inicio.",and1:"Toca ⋮ arriba a la derecha",and2:"Toca “Instalar app” o “Agregar a pantalla principal”",and3:"Toca Instalar. Desde ahora abre HALO desde tu pantalla de inicio.",instOk:"Entendido",instBtn:"Cómo instalar",instSaf:"En iPhone solo funciona en Safari."},
-he:{instT:"שמים את HALO על מסך הבית",ios1:"לוחצים על הכפתור ☰ למטה, ואז Share",ios2:"גוללים למטה ולוחצים Add to Home Screen",ios3:"לוחצים Add. מעכשיו פותחים את HALO ממסך הבית.",and1:"לוחצים על ⋮ למעלה מימין",and2:"לוחצים Install app או Add to Home screen",and3:"לוחצים Install. מעכשיו פותחים את HALO ממסך הבית.",instOk:"הבנתי",instBtn:"איך מתקינים",instSaf:"באייפון זה עובד רק ב-Safari."},
-ru:{instT:"Добавьте HALO на главный экран",ios1:"Нажмите кнопку ☰ внизу, затем «Поделиться»",ios2:"Прокрутите вниз и нажмите «На экран „Домой“»",ios3:"Нажмите «Добавить». Теперь открывайте HALO с главного экрана.",and1:"Нажмите ⋮ вверху справа",and2:"Нажмите «Установить приложение» или «Добавить на главный экран»",and3:"Нажмите «Установить». Теперь открывайте HALO с главного экрана.",instOk:"Понятно",instBtn:"Как установить",instSaf:"На iPhone это работает только в Safari."},
-ka:{instT:"დაამატეთ HALO მთავარ ეკრანზე",ios1:"დააჭირეთ ☰ ღილაკს ქვემოთ, შემდეგ Share",ios2:"ჩამოსქროლეთ და დააჭირეთ „Add to Home Screen“",ios3:"დააჭირეთ Add. ამიერიდან გახსენით HALO მთავარი ეკრანიდან.",and1:"დააჭირეთ ⋮ ზემოთ მარჯვნივ",and2:"დააჭირეთ „Install app“ ან „Add to Home screen“",and3:"დააჭირეთ Install. ამიერიდან გახსენით HALO მთავარი ეკრანიდან.",instOk:"გასაგებია",instBtn:"როგორ დავაყენო",instSaf:"iPhone-ზე მუშაობს მხოლოდ Safari-ში."}};
+const INX={en:{instSkip:"Continue in the browser",instT:"Put HALO on your home screen",ios1:"Tap the ☰ button at the bottom, then Share",ios2:"Scroll down and tap “Add to Home Screen”",ios3:"Tap Add. From now on, open HALO from your home screen.",and1:"Tap ⋮ at the top right",and2:"Tap “Install app” or “Add to Home screen”",and3:"Tap Install. From now on, open HALO from your home screen.",instOk:"Got it",instBtn:"How to install",instSaf:"On iPhone this only works in Safari."},
+es:{instSkip:"Seguir en el navegador",instT:"Pon HALO en tu pantalla de inicio",ios1:"Toca el botón ☰ abajo y luego Compartir",ios2:"Baja y toca “Agregar a inicio”",ios3:"Toca Agregar. Desde ahora abre HALO desde tu pantalla de inicio.",and1:"Toca ⋮ arriba a la derecha",and2:"Toca “Instalar app” o “Agregar a pantalla principal”",and3:"Toca Instalar. Desde ahora abre HALO desde tu pantalla de inicio.",instOk:"Entendido",instBtn:"Cómo instalar",instSaf:"En iPhone solo funciona en Safari."},
+he:{instSkip:"להמשיך בדפדפן",instT:"שמים את HALO על מסך הבית",ios1:"לוחצים על הכפתור ☰ למטה, ואז Share",ios2:"גוללים למטה ולוחצים Add to Home Screen",ios3:"לוחצים Add. מעכשיו פותחים את HALO ממסך הבית.",and1:"לוחצים על ⋮ למעלה מימין",and2:"לוחצים Install app או Add to Home screen",and3:"לוחצים Install. מעכשיו פותחים את HALO ממסך הבית.",instOk:"הבנתי",instBtn:"איך מתקינים",instSaf:"באייפון זה עובד רק ב-Safari."},
+ru:{instSkip:"Продолжить в браузере",instT:"Добавьте HALO на главный экран",ios1:"Нажмите кнопку ☰ внизу, затем «Поделиться»",ios2:"Прокрутите вниз и нажмите «На экран „Домой“»",ios3:"Нажмите «Добавить». Теперь открывайте HALO с главного экрана.",and1:"Нажмите ⋮ вверху справа",and2:"Нажмите «Установить приложение» или «Добавить на главный экран»",and3:"Нажмите «Установить». Теперь открывайте HALO с главного экрана.",instOk:"Понятно",instBtn:"Как установить",instSaf:"На iPhone это работает только в Safari."},
+ka:{instSkip:"ბრაუზერში გაგრძელება",instT:"დაამატეთ HALO მთავარ ეკრანზე",ios1:"დააჭირეთ ☰ ღილაკს ქვემოთ, შემდეგ Share",ios2:"ჩამოსქროლეთ და დააჭირეთ „Add to Home Screen“",ios3:"დააჭირეთ Add. ამიერიდან გახსენით HALO მთავარი ეკრანიდან.",and1:"დააჭირეთ ⋮ ზემოთ მარჯვნივ",and2:"დააჭირეთ „Install app“ ან „Add to Home screen“",and3:"დააჭირეთ Install. ამიერიდან გახსენით HALO მთავარი ეკრანიდან.",instOk:"გასაგებია",instBtn:"როგორ დავაყენო",instSaf:"iPhone-ზე მუშაობს მხოლოდ Safari-ში."}};
 for(const k in INX)Object.assign(LANGS[k],INX[k]);
 const isApp=()=>!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
+function installScreen(){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent), k=ios?"ios":"and";
+  const g=document.createElement("div"); g.id="inst";
+  g.innerHTML=`<img src="logo-w.png" alt="HALO Productions"><div class="sheet-t" style="margin:18px 0 6px">${t("instT")}</div><ol class="inst">${[1,2,3].map(i=>`<li><b>${i}</b><span>${t(k+i)}</span></li>`).join("")}</ol>${ios?`<p class="muted" style="margin:0 2px">${t("instSaf")}</p>`:""}<button class="ghost" id="instX">${t("instSkip")}</button>`;
+  document.body.appendChild(g); g.querySelector("#instX").onclick=()=>{try{localStorage.setItem("halo_inst","1")}catch{} g.remove()};}
 function installSheet(){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent), k=ios?"ios":"and";
   const o=sheet(`<div class="sheet-t">${t("instT")}</div><ol class="inst">${[1,2,3].map(i=>`<li><b>${i}</b><span>${t(k+i)}</span></li>`).join("")}</ol>${ios?`<p class="muted" style="margin:0 2px">${t("instSaf")}</p>`:""}<button class="sbtn primary" data-a="x">${t("instOk")}</button>`);
   o.querySelector('[data-a="x"]').onclick=()=>{try{localStorage.setItem("halo_inst","1")}catch{} o.remove()};}
@@ -518,6 +528,7 @@ const area=a=>LANGS[L].areas[a]||a||"";
 const tx=(m,fb)=>(m&&typeof m==="object"&&m[L])||fb||"";
 function applyLang(){document.documentElement.lang=L;document.documentElement.dir=LANGS[L].dir;}
 applyLang();
+if(!isApp()&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){let seen="";try{seen=localStorage.getItem("halo_inst")||""}catch{} if(!seen)installScreen()}
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
@@ -560,7 +571,7 @@ async function avatar(file){const bmp=await createImageBitmap(file),s=Math.min(b
 function profileScreen(first){return new Promise(res=>{
   let ph=me?.photo||"",n=me?.name||"",r=me?.role||"",ac="",showA=false,taps=0;
   const g=document.createElement("form"); g.id="prof"; g.autocomplete="off";
-  const draw=()=>{g.innerHTML=`<div class="sheet-t" id="pfT" style="font-size:28px;margin:0">${t("profile")}</div><p class="muted" style="margin:0 0 6px">${t("profSub")}</p>
+  const draw=()=>{g.innerHTML=`<div class="sheet-t" id="pfT" style="font-size:28px;margin:0">${t("profile")}</div>
     <label class="pf-ph">${ph?`<img src="${esc(ph)}" alt="">`:`<i>${ic("camera")}</i>`}<span>${t("addPhoto")}</span><input type="file" accept="image/*" id="pfFile"></label>
     <label class="lbl" for="pfN">${t("yourName")}</label><input type="text" id="pfN" value="${esc(n)}">
     <label class="lbl" for="pfR">${t("role")}</label><input type="text" id="pfR" placeholder="${esc(t("rolePh"))}" value="${esc(r)}">
@@ -591,7 +602,6 @@ async function init(){
   claude.use("sample").then(async s=>{sample=s; if(s){const l=await s.limits().catch(()=>null); imgMax=l?.images?.maxCount||0;} vision=!!(s&&imgMax); if(screen==="new")render();});
   if(!db){view.innerHTML='<div class="empty">Saving isn\'t available in this view.</div>';return}
   if(!me){let old="";try{old=localStorage.getItem("halo_name")||""}catch{} if(old)saveMe({id:newId(),name:old,role:"",photo:""}); else await profileScreen(true);} else saveMe(me);
-  if(!isApp()){let seen="";try{seen=localStorage.getItem("halo_inst")||""}catch{} if(!seen)setTimeout(installSheet,900)}
   db.collection("crew").orderBy("ts","desc").limit(200).onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());if(me&&!c[me.id])c[me.id]={name:me.name,role:me.role,photo:me.photo};crew=c;drawMe();if(screen==="home"||screen==="event")render();});
   db.collection("events").orderBy("updatedAt","desc").limit(60).onSnapshot(s=>{events=s.docs.map(d=>({id:d.id,...d.data()})); LS.set("halo_c_events",events); if(screen==="home")render(); if(ev){const f=events.find(e=>e.id===ev.id); if(f) ev=f;}});
   db.collection("reports").orderBy("ts","desc").limit(30).onSnapshot(s=>{legacy=s.docs.map(d=>({id:d.id,...d.data()})); if(screen==="home")render();});
