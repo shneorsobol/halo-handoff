@@ -386,9 +386,20 @@ button.cnt[aria-pressed=true]{border-color:var(--text);box-shadow:0 0 0 2px var(
 
 #inst{position:fixed;inset:0;z-index:150;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:32px max(22px,calc(50vw - 220px));
   background:radial-gradient(110% 60% at 50% 0%,color-mix(in srgb,var(--brand) 50%,transparent),transparent 65%),var(--bg)}
-#inst img{width:170px;align-self:center}
+
 #inst .sheet-t{text-align:center}
 #inst button{min-height:54px;border-radius:16px;margin-top:10px;color:var(--muted)}
+
+.inst li{display:block;padding:0;overflow:hidden}
+.ist{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:transparent;border-radius:0;padding:14px;font-size:17px;font-weight:400;line-height:1.3}
+.ist span{flex:1}.ist .chev{color:var(--muted);rotate:90deg;transition:rotate .2s}.ist[aria-expanded=true] .chev{rotate:-90deg}
+.inst li img{display:block;width:100%;height:auto;border-top:1px solid var(--line)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px;margin:8px 0 12px}
+.seg2 button{background:transparent;border-radius:12px;padding:11px}.seg2 button[aria-pressed=true]{background:var(--btn);color:var(--btn-text)}
+#inst{justify-content:flex-start;padding-top:max(28px,env(safe-area-inset-top,0px))}#inst img.lg{width:150px;align-self:center}#inst #instB img{width:100%}
+
+.sbtn.danger{background:color-mix(in srgb,var(--bad) 18%,var(--panel));color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 50%,transparent)}
+.evh #evMenu{align-self:flex-start;padding:10px}
 </style>
 </head>
 <body>
@@ -507,20 +518,33 @@ he:{adminCode:"קוד מנהל (למנהלים בלבד)",adminOn:"הרשאת מ
 for(const k in AX)Object.assign(LANGS[k],AX[k]);
 const isAdmin=()=>!!(me&&me.admin);
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-const INX={en:{instSkip:"Continue in the browser",instT:"Put HALO on your home screen",ios1:"Tap the ☰ button at the bottom, then Share",ios2:"Scroll down and tap “Add to Home Screen”",ios3:"Tap Add. From now on, open HALO from your home screen.",and1:"Tap ⋮ at the top right",and2:"Tap “Install app” or “Add to Home screen”",and3:"Tap Install. From now on, open HALO from your home screen.",instOk:"Got it",instBtn:"How to install",instSaf:"On iPhone this only works in Safari."},
-es:{instSkip:"Seguir en el navegador",instT:"Pon HALO en tu pantalla de inicio",ios1:"Toca el botón ☰ abajo y luego Compartir",ios2:"Baja y toca “Agregar a inicio”",ios3:"Toca Agregar. Desde ahora abre HALO desde tu pantalla de inicio.",and1:"Toca ⋮ arriba a la derecha",and2:"Toca “Instalar app” o “Agregar a pantalla principal”",and3:"Toca Instalar. Desde ahora abre HALO desde tu pantalla de inicio.",instOk:"Entendido",instBtn:"Cómo instalar",instSaf:"En iPhone solo funciona en Safari."},
-he:{instSkip:"להמשיך בדפדפן",instT:"שמים את HALO על מסך הבית",ios1:"לוחצים על הכפתור ☰ למטה, ואז Share",ios2:"גוללים למטה ולוחצים Add to Home Screen",ios3:"לוחצים Add. מעכשיו פותחים את HALO ממסך הבית.",and1:"לוחצים על ⋮ למעלה מימין",and2:"לוחצים Install app או Add to Home screen",and3:"לוחצים Install. מעכשיו פותחים את HALO ממסך הבית.",instOk:"הבנתי",instBtn:"איך מתקינים",instSaf:"באייפון זה עובד רק ב-Safari."},
-ru:{instSkip:"Продолжить в браузере",instT:"Добавьте HALO на главный экран",ios1:"Нажмите кнопку ☰ внизу, затем «Поделиться»",ios2:"Прокрутите вниз и нажмите «На экран „Домой“»",ios3:"Нажмите «Добавить». Теперь открывайте HALO с главного экрана.",and1:"Нажмите ⋮ вверху справа",and2:"Нажмите «Установить приложение» или «Добавить на главный экран»",and3:"Нажмите «Установить». Теперь открывайте HALO с главного экрана.",instOk:"Понятно",instBtn:"Как установить",instSaf:"На iPhone это работает только в Safari."},
-ka:{instSkip:"ბრაუზერში გაგრძელება",instT:"დაამატეთ HALO მთავარ ეკრანზე",ios1:"დააჭირეთ ☰ ღილაკს ქვემოთ, შემდეგ Share",ios2:"ჩამოსქროლეთ და დააჭირეთ „Add to Home Screen“",ios3:"დააჭირეთ Add. ამიერიდან გახსენით HALO მთავარი ეკრანიდან.",and1:"დააჭირეთ ⋮ ზემოთ მარჯვნივ",and2:"დააჭირეთ „Install app“ ან „Add to Home screen“",and3:"დააჭირეთ Install. ამიერიდან გახსენით HALO მთავარი ეკრანიდან.",instOk:"გასაგებია",instBtn:"როგორ დავაყენო",instSaf:"iPhone-ზე მუშაობს მხოლოდ Safari-ში."}};
+const INX={en:{instTap:"Tap a step to see a picture.",instSkip:"Continue in the browser",instT:"Put HALO on your home screen",ios1:"Tap the ☰ button at the bottom, then Share",ios2:"Scroll down and tap “Add to Home Screen”",ios3:"Tap Add. From now on, open HALO from your home screen.",and1:"Tap ⋮ at the top right",and2:"Tap “Install app” or “Add to Home screen”",and3:"Tap Install. From now on, open HALO from your home screen.",instOk:"Got it",instBtn:"How to install",instSaf:"On iPhone this only works in Safari."},
+es:{instTap:"Toca un paso para ver la imagen.",instSkip:"Seguir en el navegador",instT:"Pon HALO en tu pantalla de inicio",ios1:"Toca el botón ☰ abajo y luego Compartir",ios2:"Baja y toca “Agregar a inicio”",ios3:"Toca Agregar. Desde ahora abre HALO desde tu pantalla de inicio.",and1:"Toca ⋮ arriba a la derecha",and2:"Toca “Instalar app” o “Agregar a pantalla principal”",and3:"Toca Instalar. Desde ahora abre HALO desde tu pantalla de inicio.",instOk:"Entendido",instBtn:"Cómo instalar",instSaf:"En iPhone solo funciona en Safari."},
+he:{instTap:"לחיצה על שלב מציגה תמונה.",instSkip:"להמשיך בדפדפן",instT:"שמים את HALO על מסך הבית",ios1:"לוחצים על הכפתור ☰ למטה, ואז Share",ios2:"גוללים למטה ולוחצים Add to Home Screen",ios3:"לוחצים Add. מעכשיו פותחים את HALO ממסך הבית.",and1:"לוחצים על ⋮ למעלה מימין",and2:"לוחצים Install app או Add to Home screen",and3:"לוחצים Install. מעכשיו פותחים את HALO ממסך הבית.",instOk:"הבנתי",instBtn:"איך מתקינים",instSaf:"באייפון זה עובד רק ב-Safari."},
+ru:{instTap:"Нажмите на шаг, чтобы увидеть картинку.",instSkip:"Продолжить в браузере",instT:"Добавьте HALO на главный экран",ios1:"Нажмите кнопку ☰ внизу, затем «Поделиться»",ios2:"Прокрутите вниз и нажмите «На экран „Домой“»",ios3:"Нажмите «Добавить». Теперь открывайте HALO с главного экрана.",and1:"Нажмите ⋮ вверху справа",and2:"Нажмите «Установить приложение» или «Добавить на главный экран»",and3:"Нажмите «Установить». Теперь открывайте HALO с главного экрана.",instOk:"Понятно",instBtn:"Как установить",instSaf:"На iPhone это работает только в Safari."},
+ka:{instTap:"დააჭირეთ ნაბიჯს სურათის სანახავად.",instSkip:"ბრაუზერში გაგრძელება",instT:"დაამატეთ HALO მთავარ ეკრანზე",ios1:"დააჭირეთ ☰ ღილაკს ქვემოთ, შემდეგ Share",ios2:"ჩამოსქროლეთ და დააჭირეთ „Add to Home Screen“",ios3:"დააჭირეთ Add. ამიერიდან გახსენით HALO მთავარი ეკრანიდან.",and1:"დააჭირეთ ⋮ ზემოთ მარჯვნივ",and2:"დააჭირეთ „Install app“ ან „Add to Home screen“",and3:"დააჭირეთ Install. ამიერიდან გახსენით HALO მთავარი ეკრანიდან.",instOk:"გასაგებია",instBtn:"როგორ დავაყენო",instSaf:"iPhone-ზე მუშაობს მხოლოდ Safari-ში."}};
 for(const k in INX)Object.assign(LANGS[k],INX[k]);
 const isApp=()=>!!(navigator.standalone||matchMedia("(display-mode: standalone)").matches);
-function installScreen(){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent), k=ios?"ios":"and";
+function instBody(root){ let k=/Android/i.test(navigator.userAgent)?"and":"ios", open=0;
+  const draw=()=>{root.innerHTML=`<div class="seg2" role="group"><button data-os="ios" aria-pressed="${k==="ios"}">iPhone</button><button data-os="and" aria-pressed="${k==="and"}">Android</button></div>
+    <ol class="inst">${[1,2,3].map(i=>`<li><button class="ist" data-st="${i}" aria-expanded="${open===i}"><b>${i}</b><span>${t(k+i)}</span>${k==="ios"?ic("arrow","chev"):""}</button>${k==="ios"&&open===i?`<img src="inst-ios-${i}.jpg" alt="">`:""}</li>`).join("")}</ol>
+    <p class="muted" style="margin:0 2px">${k==="ios"?t("instSaf")+" "+t("instTap"):""}</p>`;
+    root.querySelectorAll("[data-os]").forEach(b=>b.onclick=()=>{k=b.dataset.os;open=0;draw()});
+    root.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{if(k!=="ios")return;open=open===+b.dataset.st?0:+b.dataset.st;draw()});};
+  draw(); }
+function installScreen(){
   const g=document.createElement("div"); g.id="inst";
-  g.innerHTML=`<img src="logo-w.png" alt="HALO Productions"><div class="sheet-t" style="margin:18px 0 6px">${t("instT")}</div><ol class="inst">${[1,2,3].map(i=>`<li><b>${i}</b><span>${t(k+i)}</span></li>`).join("")}</ol>${ios?`<p class="muted" style="margin:0 2px">${t("instSaf")}</p>`:""}<button class="ghost" id="instX">${t("instSkip")}</button>`;
-  document.body.appendChild(g); g.querySelector("#instX").onclick=()=>{try{localStorage.setItem("halo_inst","1")}catch{} g.remove()};}
-function installSheet(){const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent), k=ios?"ios":"and";
-  const o=sheet(`<div class="sheet-t">${t("instT")}</div><ol class="inst">${[1,2,3].map(i=>`<li><b>${i}</b><span>${t(k+i)}</span></li>`).join("")}</ol>${ios?`<p class="muted" style="margin:0 2px">${t("instSaf")}</p>`:""}<button class="sbtn primary" data-a="x">${t("instOk")}</button>`);
-  o.querySelector('[data-a="x"]').onclick=()=>{try{localStorage.setItem("halo_inst","1")}catch{} o.remove()};}
+  g.innerHTML=`<img class="lg" src="logo-w.png" alt="HALO Productions"><div class="sheet-t" style="margin:14px 0 4px">${t("instT")}</div><div id="instB"></div><button class="ghost" id="instX">${t("instSkip")}</button>`;
+  document.body.appendChild(g); instBody(g.querySelector("#instB")); g.querySelector("#instX").onclick=()=>{try{localStorage.setItem("halo_inst","1")}catch{} g.remove()};}
+function installSheet(){
+  const o=sheet(`<div class="sheet-t">${t("instT")}</div><div id="instB"></div><button class="sbtn primary" data-a="x">${t("instOk")}</button>`);
+  instBody(o.querySelector("#instB")); o.querySelector('[data-a="x"]').onclick=()=>{try{localStorage.setItem("halo_inst","1")}catch{} o.remove()};}
+const DX={en:{blocked:"Your access was removed. Talk to your manager.",delEv:"Delete event",delEvQ:"Delete this event with all its updates, gear and plans?",delCrewQ:"Remove {n} from the crew list?",evEdit:"Event options"},
+es:{blocked:"Tu acceso fue retirado. Habla con tu encargado.",delEv:"Borrar evento",delEvQ:"¿Borrar este evento con todas sus actualizaciones, equipo y planos?",delCrewQ:"¿Quitar a {n} de la lista?",evEdit:"Opciones del evento"},
+he:{blocked:"הגישה שלך הוסרה. דבר עם המנהל.",delEv:"מחיקת אירוע",delEvQ:"למחוק את האירוע עם כל העדכונים, הציוד והתוכניות?",delCrewQ:"להסיר את {n} מרשימת הצוות?",evEdit:"אפשרויות אירוע"},
+ru:{blocked:"Ваш доступ отключён. Обратитесь к менеджеру.",delEv:"Удалить событие",delEvQ:"Удалить событие со всеми обновлениями, техникой и планами?",delCrewQ:"Убрать {n} из списка команды?",evEdit:"Параметры события"},
+ka:{blocked:"თქვენი წვდომა გაუქმდა. მიმართეთ მენეჯერს.",delEv:"ღონისძიების წაშლა",delEvQ:"წაიშალოს ღონისძიება ყველა განახლებით, აპარატურით და გეგმით?",delCrewQ:"წაიშალოს {n} გუნდის სიიდან?",evEdit:"ღონისძიების პარამეტრები"}};
+for(const k in DX)Object.assign(LANGS[k],DX[k]);
 const DEPTS=["Lighting","Patch","Video","Sound","Rigging","Stage","Floor","3D","Other"];
 let L=(()=>{try{const s=localStorage.getItem("halo_lang");if(s&&LANGS[s])return s}catch{} const n=(navigator.language||"en").slice(0,2);return LANGS[n]?n:(n==="iw"?"he":"en")})();
 const t=k=>LANGS[L][k]??LANGS.en[k]??k;
@@ -528,7 +552,6 @@ const area=a=>LANGS[L].areas[a]||a||"";
 const tx=(m,fb)=>(m&&typeof m==="object"&&m[L])||fb||"";
 function applyLang(){document.documentElement.lang=L;document.documentElement.dir=LANGS[L].dir;}
 applyLang();
-if(!isApp()&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){let seen="";try{seen=localStorage.getItem("halo_inst")||""}catch{} if(!seen)installScreen()}
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
@@ -587,10 +610,12 @@ function profileScreen(first){return new Promise(res=>{
     let adm=!!me?.admin; if(ac.trim()){ const H=(window.HALO_CONFIG||{}).ADMIN_HASH; if(H&&await sha(ac.trim().toLowerCase())===H){adm=true;toast(t("adminOn"))} else {toast(t("adminBad"));return} }
     saveMe({id:me?.id||newId(),name:n.trim(),role:r.trim(),photo:ph,admin:adm}); g.remove(); render(); res(true)};
 })}
-function crewSheet(){const list=Object.entries(crew).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
-  const o=sheet(`<div class="sheet-t">${t("crew")} <span class="n" style="font-weight:400;color:var(--muted)">${list.length}</span></div><div class="crewl">${list.map(([id,c])=>`<div class="crow">${av(id,c.name,"lg")}<span><b>${esc(c.name)}</b>${c.role?`<small>${esc(c.role)}</small>`:""}</span></div>`).join("")}</div><button class="sbtn primary" data-a="e">${t("profile")}</button>${isApp()?"":`<button class="sbtn" data-a="i">${t("instBtn")}</button>`}<button class="sbtn ghost" data-a="x">${t("close")}</button>`);
+function blockedScreen(){document.body.innerHTML=`<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center"><img src="logo-w.png" alt="HALO Productions" style="width:160px"><p style="font-size:18px;margin:0">${t("blocked")}</p></div>`}
+function crewSheet(){const list=Object.entries(crew).filter(([,c])=>!c.blocked).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
+  const o=sheet(`<div class="sheet-t">${t("crew")} <span class="n" style="font-weight:400;color:var(--muted)">${list.length}</span></div><div class="crewl">${list.map(([id,c])=>`<div class="crow">${av(id,c.name,"lg")}<span style="flex:1"><b>${esc(c.name)}</b>${c.role?`<small>${esc(c.role)}</small>`:""}</span>${isAdmin()&&id!==me?.id?`<button class="ghost pill" data-rm="${esc(id)}" aria-label="${esc(t("del"))}">${ic("x")}</button>`:""}</div>`).join("")}</div><button class="sbtn primary" data-a="e">${t("profile")}</button>${isApp()?"":`<button class="sbtn" data-a="i">${t("instBtn")}</button>`}<button class="sbtn ghost" data-a="x">${t("close")}</button>`);
   const ib=o.querySelector('[data-a="i"]'); if(ib)ib.onclick=()=>{o.remove();installSheet()};
-  o.querySelector('[data-a="x"]').onclick=()=>o.remove(); o.querySelector('[data-a="e"]').onclick=()=>{o.remove();profileScreen(false)};}
+  o.querySelector('[data-a="x"]').onclick=()=>o.remove(); o.querySelector('[data-a="e"]').onclick=()=>{o.remove();profileScreen(false)};
+  o.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{const id=b.dataset.rm,n=crew[id]?.name||""; o.remove(); if(!await ask(t("delCrewQ").replace("{n}",n),t("del"))) return; crew[id]={...crew[id],blocked:true}; try{await db.doc("crew/"+id).update({blocked:true})}catch{toast(t("notSaved"))}});}
 function pad(n){return "p"+String(n).padStart(3,"0")}
 function clone(o){return JSON.parse(JSON.stringify(o))}
 window.addEventListener("error",e=>toast("Error: "+(e.message||"unknown")));
@@ -601,8 +626,8 @@ async function init(){
   db=await claude.use("db");
   claude.use("sample").then(async s=>{sample=s; if(s){const l=await s.limits().catch(()=>null); imgMax=l?.images?.maxCount||0;} vision=!!(s&&imgMax); if(screen==="new")render();});
   if(!db){view.innerHTML='<div class="empty">Saving isn\'t available in this view.</div>';return}
-  if(!me){let old="";try{old=localStorage.getItem("halo_name")||""}catch{} if(old)saveMe({id:newId(),name:old,role:"",photo:""}); else await profileScreen(true);} else saveMe(me);
-  db.collection("crew").orderBy("ts","desc").limit(200).onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());if(me&&!c[me.id])c[me.id]={name:me.name,role:me.role,photo:me.photo};crew=c;drawMe();if(screen==="home"||screen==="event")render();});
+  if(!me){let old="";try{old=localStorage.getItem("halo_name")||""}catch{} if(old)saveMe({id:newId(),name:old,role:"",photo:""}); else await profileScreen(true);} else { try{const cd=await db.doc("crew/"+me.id).get(); if(cd.exists&&cd.data().blocked){blockedScreen();return}}catch{} saveMe(me); }
+  db.collection("crew").orderBy("ts","desc").limit(200).onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());if(me&&!c[me.id])c[me.id]={name:me.name,role:me.role,photo:me.photo};crew=c;if(me&&c[me.id]&&c[me.id].blocked){blockedScreen();return}drawMe();if(screen==="home"||screen==="event")render();});
   db.collection("events").orderBy("updatedAt","desc").limit(60).onSnapshot(s=>{events=s.docs.map(d=>({id:d.id,...d.data()})); LS.set("halo_c_events",events); if(screen==="home")render(); if(ev){const f=events.find(e=>e.id===ev.id); if(f) ev=f;}});
   db.collection("reports").orderBy("ts","desc").limit(30).onSnapshot(s=>{legacy=s.docs.map(d=>({id:d.id,...d.data()})); if(screen==="home")render();});
   render();
@@ -715,7 +740,7 @@ function eventView(){
   const openList=[...U,...O];
   const head=posts[0]?.data?tx(posts[0].data.hx,posts[0].data.headline):"";
   view.innerHTML=`
-    <div class="evh">${dateBox(evDate(ev))}<div><h1>${esc(ev.name)}</h1><div class="sub">${dayLabel(evDate(ev))}</div></div></div>
+    <div class="evh">${dateBox(evDate(ev))}<div style="flex:1"><h1>${esc(ev.name)}</h1><div class="sub">${dayLabel(evDate(ev))}</div></div>${isAdmin()?`<button class="ghost pill" id="evMenu" aria-label="${esc(t("evEdit"))}">${ic("pen")}</button>`:""}</div>
     <div class="sub upd">${posts[0]?`${t("updated")}: ${when(posts[0].ts)}${posts[0].by?" · "+who(posts[0].byId,posts[0].by):""}`:t("noUpd")}</div>
     <div class="counts">${[["urgent",U.length],["open",O.length],["ready",R.length]].map(([k,n])=>`<button class="cnt ${k}${n?" has":""}" data-flt="${k}" aria-pressed="${flt===k}"><b>${n}</b><span>${dot(k)}${t("n_"+k)}</span></button>`).join("")}</div>
     ${head?`<p class="headline">${esc(head)}</p>`:""}
@@ -724,6 +749,7 @@ function eventView(){
     <div class="dock">${tab==="status"?`<button class="primary" id="add">${ic("camera")}${t("add")}</button>`:tab==="plans"?(isAdmin()?`<button class="primary" id="addPlan">${ic("plus")}${t("addPlan")}</button><input type="file" id="planFile" accept="image/*,application/pdf,.pdf" multiple hidden>`:""):`<button class="primary" id="addSpot">${ic("pin")}${t("addSpot")}</button>`}</div>`;
   $("addPlan")&&($("addPlan").onclick=()=>$("planFile").click(), $("planFile").onchange=e=>addPlans(e.target.files));
   view.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;editing=null;render()});
+  $("evMenu")&&($("evMenu").onclick=evMenu);
   view.querySelectorAll("[data-flt]").forEach(b=>b.onclick=()=>{flt=flt===b.dataset.flt?"":b.dataset.flt;tab="status";editing=null;render();const s=$("tabBody");s&&flt&&s.scrollIntoView({behavior:"smooth",block:"start"})});
   $("add")&&($("add").onclick=()=>{draft={text:"",photos:[]};screen="new";render();window.scrollTo(0,0)});
   $("addSpot")&&($("addSpot").onclick=()=>{sdraft={item:"",room:"",note:"",photo:null};screen="spot";render();window.scrollTo(0,0)});
@@ -738,15 +764,11 @@ function eventView(){
     ${O.length&&(!flt||flt==="open")?`<div class="sec open">${dot("open")}${t("sec_open")} <span class="n">${O.length}</span></div>${O.map(itemRow).join("")}`:""}
     ${!all.length?`<div class="empty" style="margin-top:18px">${t("nothing")}</div>`:""}
     ${flt==="ready"?R.map(itemRow).join(""):R.length&&!flt?`<button class="ghost togdone" id="toggleDone">${dot("ready")} ${showDone?t("hideDone"):t("showDone")} (${R.length})</button>${showDone?R.map(itemRow).join(""):""}`:""}
-    ${posts.length?`<details class="hist"><summary class="muted">${t("updates")} (${posts.length})</summary>${posts.map(p=>`<div class="hrow"><span>${who(p.byId,p.by)} ${when(p.ts)} · ${(p.data?.items||[]).length} ${t("items")}</span><button class="ghost" data-delpost="${esc(p.id)}">${t("del")}</button></div>`).join("")}<div style="display:flex;gap:8px;margin-top:10px">${isAdmin()?`<button class="ghost" id="rename">${t("rename")}</button><button class="ghost" id="redate">${t("changeDate")}</button>`:""}<button class="ghost" id="copyAll">${ic("copy")} ${t("copy")}</button></div></details>`:""}`;
+    ${posts.length?`<details class="hist"><summary class="muted">${t("updates")} (${posts.length})</summary>${posts.map(p=>`<div class="hrow"><span>${who(p.byId,p.by)} ${when(p.ts)} · ${(p.data?.items||[]).length} ${t("items")}</span><button class="ghost" data-delpost="${esc(p.id)}">${t("del")}</button></div>`).join("")}<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost" id="copyAll">${ic("copy")} ${t("copy")}</button></div></details>`:""}`;
   $("walk")&&($("walk").onclick=()=>stories(openList));
   $("copyAll")&&($("copyAll").onclick=()=>copyText(eventText()));
   $("toggleDone")&&($("toggleDone").onclick=()=>{showDone=!showDone;render()});
   $("fltX")&&($("fltX").onclick=()=>{flt="";render()});
-  $("rename")&&($("rename").onclick=async()=>{const n=await askText(t("rename"),ev.name); if(!n||!n.trim())return; try{await db.doc("events/"+ev.id).update({name:n.trim()});ev.name=n.trim();render()}catch{toast(t("notSaved"))}});
-  $("redate")&&($("redate").onclick=()=>{const o=sheet(`<div class="sheet-t">${t("changeDate")}</div><input type="date" id="nd" value="${evDate(ev)}"><button class="sbtn primary" data-a="y">${t("save")}</button><button class="sbtn ghost" data-a="n">${t("cancel")}</button>`);
-    o.querySelector('[data-a="n"]').onclick=()=>o.remove();
-    o.querySelector('[data-a="y"]').onclick=async()=>{const d=o.querySelector("#nd").value;o.remove();if(!d)return;try{await db.doc("events/"+ev.id).update({date:d});ev.date=d;render()}catch{toast(t("notSaved"))}};});
   tb.querySelectorAll("[data-done]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [pid,idx]=b.dataset.done.split(":");doneSheet(pid,+idx)});
   tb.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=e=>{e.stopPropagation();const [pid,idx]=b.dataset.zoom.split(":");const it=posts.find(p=>p.id===pid)?.data?.items?.[+idx];zoom((it?.photos||[]).map(n=>src(pid,n)).filter(Boolean),0)});
   tb.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{editing=b.dataset.open;render()});
@@ -762,6 +784,26 @@ function eventView(){
 /* ---------- WHERE IS IT ---------- */
 function spotText(s,k){return tx(s[k+"x"],s[k])}
 function hi(s){const v=esc(s); if(!q) return v; const i=s.toLowerCase().indexOf(q.toLowerCase()); if(i<0) return v; return esc(s.slice(0,i))+"<mark>"+esc(s.slice(i,i+q.length))+"</mark>"+esc(s.slice(i+q.length))}
+/* ---------- manager: event options, delete ---------- */
+function evMenu(){
+  const o=sheet(`<div class="sheet-t">${esc(ev.name)}</div><button class="sbtn" data-a="r">${t("rename")}</button><button class="sbtn" data-a="d">${t("changeDate")}</button><button class="sbtn danger" data-a="del">${t("delEv")}</button><button class="sbtn ghost" data-a="x">${t("close")}</button>`);
+  o.querySelector('[data-a="x"]').onclick=()=>o.remove();
+  o.querySelector('[data-a="r"]').onclick=async()=>{o.remove();const n=await askText(t("rename"),ev.name); if(!n||!n.trim())return; try{await db.doc("events/"+ev.id).update({name:n.trim()});ev.name=n.trim();render()}catch{toast(t("notSaved"))}};
+  o.querySelector('[data-a="d"]').onclick=()=>{o.remove();const s=sheet(`<div class="sheet-t">${t("changeDate")}</div><input type="date" id="nd" value="${evDate(ev)}"><button class="sbtn primary" data-a="y">${t("save")}</button><button class="sbtn ghost" data-a="n">${t("cancel")}</button>`);
+    s.querySelector('[data-a="n"]').onclick=()=>s.remove();
+    s.querySelector('[data-a="y"]').onclick=async()=>{const d=s.querySelector("#nd").value;s.remove();if(!d)return;try{await db.doc("events/"+ev.id).update({date:d});ev.date=d;render()}catch{toast(t("notSaved"))}};};
+  o.querySelector('[data-a="del"]').onclick=async()=>{o.remove(); if(!await ask(t("delEvQ"),t("delEv"))) return; deleteEvent(ev.id)};
+}
+async function deleteEvent(id){
+  const base="events/"+id, P=posts.slice(), S=spots.slice(), PL=plans.slice();
+  unsub.forEach(f=>f&&f()); unsub=[]; ev=null; events=events.filter(e=>e.id!==id); LS.set("halo_c_events",events); screen="home"; render();
+  try{
+    for(const p of P){ for(let n=1;n<=(p.photoCount||0);n++) await db.doc(`${base}/posts/${p.id}/photos/${pad(n)}`).delete().catch(()=>{}); await db.doc(`${base}/posts/${p.id}`).delete().catch(()=>{}); }
+    for(const s of S){ await db.doc(`${base}/spotphotos/${s.id}`).delete().catch(()=>{}); await db.doc(`${base}/spots/${s.id}`).delete().catch(()=>{}); }
+    for(const p of PL){ for(let i=0;i<4;i++) await db.doc(`${base}/planimgs/${p.id}_t${i}`).delete().catch(()=>{}); await db.doc(`${base}/planimgs/${p.id}`).delete().catch(()=>{}); await db.doc(`${base}/plans/${p.id}`).delete().catch(()=>{}); }
+    await db.doc(base).delete(); toast(t("del")+" ✓");
+  }catch{toast(t("notSaved"))}
+}
 /* ---------- PLANS ---------- */
 IC.sheet='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>';
 const dn=d=>(LANGS[L].depts||LANGS.en.depts)[d]||d;
@@ -1217,6 +1259,7 @@ function legacyView(){
     <button class="ghost" id="ldel" style="margin-top:16px">${t("del")}</button>`;
   $("ldel").onclick=async()=>{if(!await ask(t("delPostQ"),t("del")))return;const oldIds=!r.data;try{for(let k=0;k<(r.photoCount||0);k++){await db.doc(`reports/${r.id}/photos/${pad(oldIds?k:k+1)}`).delete()} await db.doc("reports/"+r.id).delete();screen="home";render()}catch{toast(t("notSaved"))}};
 }
+if(!isApp()&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){let seen="";try{seen=localStorage.getItem("halo_inst")||""}catch{} if(!seen)installScreen()}
 init();
 }
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
