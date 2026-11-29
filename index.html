@@ -263,11 +263,28 @@ h1{font-size:34px;letter-spacing:-.01em}
 #gate.shake input{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){#view>*,.live,#gate.shake input{animation:none}}
+
+/* ---- profiles ---- */
+.av{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;flex:none;object-fit:cover;color:#fff;font:600 12px/1 Rubik,"Noto Sans Georgian",sans-serif;font-style:normal}
+.av.lg{width:44px;height:44px;font-size:19px}
+.who{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;margin-inline-end:8px}.who b{font-weight:600;color:var(--text)}
+.it-m{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0}.who-l{display:flex;align-items:center;flex-wrap:wrap}
+.fxb{display:inline-flex;align-items:center;gap:5px;flex-basis:100%;margin-top:4px;color:var(--ok)}.fxb .ic{width:15px;height:15px}.fxb .who{margin:0}
+.upd .who{margin:0}.sp-it .av{width:22px;height:22px;border-radius:50%}.sp-it .who b{display:inline;font-size:13px}.sp-it .m{display:flex;align-items:center;flex-wrap:wrap}
+.mebtn{padding:0;width:44px;height:44px;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center}.mebtn .av{width:38px;height:38px;font-size:17px;box-shadow:0 0 0 2px var(--line)}
+.crewl{display:flex;flex-direction:column;gap:4px;max-height:50vh;overflow:auto}
+.crow{display:flex;align-items:center;gap:12px;padding:8px 4px}.crow span{display:flex;flex-direction:column}.crow b{font-size:18px}.crow small{color:var(--muted);font-size:14px}
+#prof{position:fixed;inset:0;z-index:98;overflow:auto;display:flex;flex-direction:column;justify-content:center;padding:32px max(24px,calc(50vw - 220px));
+  background:radial-gradient(110% 60% at 50% 0%,color-mix(in srgb,var(--brand) 45%,transparent),transparent 65%),var(--bg)}
+#prof button{min-height:58px;font-size:18px;border-radius:16px;margin-top:8px}
+.pf-ph{display:flex;align-items:center;gap:14px;margin-top:14px;cursor:pointer;font-weight:600}
+.pf-ph img,.pf-ph i{width:76px;height:76px;border-radius:50%;object-fit:cover;background:var(--panel2);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center}
+.pf-ph input{position:absolute;opacity:0;width:1px;height:1px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="bar"><button class="ghost pill" id="back" hidden></button><div class="brand" id="brand"><img src="logo.png" alt="HALO Productions"></div><span class="sp"></span><button class="ghost pill" id="langBtn"></button></div>
+  <div class="bar"><button class="ghost pill" id="back" hidden></button><div class="brand" id="brand"><img src="logo.png" alt="HALO Productions"></div><span class="sp"></span><button class="mebtn" id="meBtn" hidden></button><button class="ghost pill" id="langBtn"></button></div>
   <div id="view"><p class="muted">…</p></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -339,6 +356,12 @@ ka:{gps:"GPS",gpsOk:"მდებარეობა შენახულია 
  needPhoto:"დაამატეთ ფოტო ან შენიშვნა",needItem:"დაწერეთ რა არის",needRoom:"აირჩიეთ ან ჩაწერეთ დარბაზი",typeName:"ჩაწერეთ სახელი",drawHint:"მონიშნეთ პრობლემა თითით",undo:"დაბრუნება",done:"მზადაა",whereThings:"სად რა არის",
  areas:{Audio:"ხმა",Lighting:"განათება","LED/Video":"LED/ვიდეო",Power:"ელექტროობა",Rigging:"რიგინგი",Stage:"სცენა","Storage/Truck":"საწყობი/სატვირთო",Venue:"დარბაზი",General:"ზოგადი",Notes:"შენიშვნები",Photo:"ფოტო"}}};
 const CODES=Object.keys(LANGS);
+const PX={en:{profile:"Your profile",role:"Role (optional)",rolePh:"e.g. Lighting, Driver",addPhoto:"Add photo",crew:"Crew",fixedBy:"Fixed by",profSub:"So everyone sees who posted what."},
+es:{profile:"Tu perfil",role:"Rol (opcional)",rolePh:"ej. Luces, Chofer",addPhoto:"Agregar foto",crew:"Equipo",fixedBy:"Arreglado por",profSub:"Para que todos vean quién publicó qué."},
+he:{profile:"הפרופיל שלך",role:"תפקיד (לא חובה)",rolePh:"למשל תאורה, נהג",addPhoto:"הוספת תמונה",crew:"צוות",fixedBy:"תוקן על ידי",profSub:"כדי שכולם יראו מי העלה מה."},
+ru:{profile:"Ваш профиль",role:"Роль (необязательно)",rolePh:"напр. Свет, Водитель",addPhoto:"Добавить фото",crew:"Команда",fixedBy:"Исправил(а)",profSub:"Чтобы все видели, кто что добавил."},
+ka:{profile:"თქვენი პროფილი",role:"როლი (არასავალდებულო)",rolePh:"მაგ. განათება, მძღოლი",addPhoto:"ფოტოს დამატება",crew:"გუნდი",fixedBy:"გამოასწორა",profSub:"რომ ყველამ დაინახოს, ვინ რა დაამატა."}};
+for(const k in PX)Object.assign(LANGS[k],PX[k]);
 let L=(()=>{try{const s=localStorage.getItem("halo_lang");if(s&&LANGS[s])return s}catch{} const n=(navigator.language||"en").slice(0,2);return LANGS[n]?n:(n==="iw"?"he":"en")})();
 const t=k=>LANGS[L][k]??LANGS.en[k]??k;
 const area=a=>LANGS[L].areas[a]||a||"";
@@ -372,7 +395,34 @@ function dateBox(d){const x=new Date(d+"T12:00");return `<span class="db"><b>${x
 const AGO={en:["just now","{n} min ago","{n} h ago"],es:["ahora","hace {n} min","hace {n} h"],he:["עכשיו","לפני {n} דק׳","לפני {n} שע׳"],ru:["только что","{n} мин назад","{n} ч назад"],ka:["ახლახან","{n} წუთის წინ","{n} საათის წინ"]};
 function ago(ts){const a=AGO[L]||AGO.en,m=Math.round((Date.now()-ts)/60000);if(m<1)return a[0];if(m<60)return a[1].replace("{n}",m);const h=Math.round(m/60);if(h<24)return a[2].replace("{n}",h);return when(ts)}
 function clean(s){s=String(s||"").trim();return /no (details|description)|insufficient|not provided|no info|unidentified|unclear|needs review|see photo|photo #|confirm what/i.test(s)?"":s}
-function myName(){try{return localStorage.getItem("halo_name")||""}catch{return""}}
+let me=(()=>{try{return JSON.parse(localStorage.getItem("halo_me")||"null")}catch{return null}})();
+let crew={};
+const newId=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function myName(){return me?.name||""}
+function saveMe(p){me=p;try{localStorage.setItem("halo_me",JSON.stringify(p));localStorage.setItem("halo_name",p.name)}catch{} crew[p.id]={name:p.name,role:p.role||"",photo:p.photo||""}; if(db)db.doc("crew/"+p.id).set({name:p.name,role:p.role||"",photo:p.photo||"",ts:Date.now()}).catch(()=>{}); drawMe();}
+const HUES=["#8c1a2c","#6b7a2a","#a9651e","#2f6f6a","#5a4a8a","#8a4a6a","#4a6a8a"];
+function av(id,name,cls=""){const c=crew[id],n=String(c?.name||name||"?").trim(),ph=c?.photo;let x=0;for(const ch of String(id||n))x=(x*31+ch.charCodeAt(0))>>>0;
+  return ph&&/^data:image\//.test(ph)?`<img class="av ${cls}" src="${esc(ph)}" alt="">`:`<i class="av ${cls}" style="background:${HUES[x%HUES.length]}">${esc(n.slice(0,1).toUpperCase())}</i>`}
+function who(id,name){const n=crew[id]?.name||name;return n?`<span class="who">${av(id,n)}<b>${esc(n)}</b></span>`:""}
+function drawMe(){const b=$("meBtn"); if(b){b.hidden=!me; b.innerHTML=me?av(me.id,me.name):""; b.setAttribute("aria-label",t("profile"))}}
+async function avatar(file){const bmp=await createImageBitmap(file),s=Math.min(bmp.width,bmp.height),cv=document.createElement("canvas");cv.width=cv.height=96;cv.getContext("2d").drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,96,96);return cv.toDataURL("image/jpeg",.8)}
+function profileScreen(first){return new Promise(res=>{
+  let ph=me?.photo||"",n=me?.name||"",r=me?.role||"";
+  const g=document.createElement("form"); g.id="prof"; g.autocomplete="off";
+  const draw=()=>{g.innerHTML=`<div class="sheet-t" style="font-size:28px;margin:0">${t("profile")}</div><p class="muted" style="margin:0 0 6px">${t("profSub")}</p>
+    <label class="pf-ph">${ph?`<img src="${esc(ph)}" alt="">`:`<i>${ic("camera")}</i>`}<span>${t("addPhoto")}</span><input type="file" accept="image/*" id="pfFile"></label>
+    <label class="lbl" for="pfN">${t("yourName")}</label><input type="text" id="pfN" value="${esc(n)}">
+    <label class="lbl" for="pfR">${t("role")}</label><input type="text" id="pfR" placeholder="${esc(t("rolePh"))}" value="${esc(r)}">
+    <button class="primary" type="submit" style="margin-top:18px">${t("save")}</button>${first?"":`<button class="ghost" type="button" id="pfX">${t("cancel")}</button>`}`;
+    g.querySelector("#pfN").oninput=e=>n=e.target.value; g.querySelector("#pfR").oninput=e=>r=e.target.value;
+    g.querySelector("#pfFile").onchange=async e=>{const f=e.target.files[0]; if(!f)return; try{ph=await avatar(f)}catch{} draw()};
+    const x=g.querySelector("#pfX"); if(x)x.onclick=()=>{g.remove();res(false)};};
+  draw(); document.body.appendChild(g);
+  g.onsubmit=e=>{e.preventDefault(); if(!n.trim()){g.querySelector("#pfN").focus();return} saveMe({id:me?.id||newId(),name:n.trim(),role:r.trim(),photo:ph}); g.remove(); render(); res(true)};
+})}
+function crewSheet(){const list=Object.entries(crew).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
+  const o=sheet(`<div class="sheet-t">${t("crew")} <span class="n" style="font-weight:400;color:var(--muted)">${list.length}</span></div><div class="crewl">${list.map(([id,c])=>`<div class="crow">${av(id,c.name,"lg")}<span><b>${esc(c.name)}</b>${c.role?`<small>${esc(c.role)}</small>`:""}</span></div>`).join("")}</div><button class="sbtn primary" data-a="e">${t("profile")}</button><button class="sbtn ghost" data-a="x">${t("close")}</button>`);
+  o.querySelector('[data-a="x"]').onclick=()=>o.remove(); o.querySelector('[data-a="e"]').onclick=()=>{o.remove();profileScreen(false)};}
 function pad(n){return "p"+String(n).padStart(3,"0")}
 function clone(o){return JSON.parse(JSON.stringify(o))}
 window.addEventListener("error",e=>toast("Error: "+(e.message||"unknown")));
@@ -383,11 +433,14 @@ async function init(){
   db=await claude.use("db");
   claude.use("sample").then(async s=>{sample=s; if(s){const l=await s.limits().catch(()=>null); imgMax=l?.images?.maxCount||0;} vision=!!(s&&imgMax); if(screen==="new")render();});
   if(!db){view.innerHTML='<div class="empty">Saving isn\'t available in this view.</div>';return}
+  if(!me){let old="";try{old=localStorage.getItem("halo_name")||""}catch{} if(old)saveMe({id:newId(),name:old,role:"",photo:""}); else await profileScreen(true);} else saveMe(me);
+  db.collection("crew").orderBy("ts","desc").limit(200).onSnapshot(s=>{const c={};s.docs.forEach(d=>c[d.id]=d.data());if(me&&!c[me.id])c[me.id]={name:me.name,role:me.role,photo:me.photo};crew=c;drawMe();if(screen==="home"||screen==="event")render();});
   db.collection("events").orderBy("updatedAt","desc").limit(60).onSnapshot(s=>{events=s.docs.map(d=>({id:d.id,...d.data()})); if(screen==="home")render(); if(ev){const f=events.find(e=>e.id===ev.id); if(f) ev=f;}});
   db.collection("reports").orderBy("ts","desc").limit(30).onSnapshot(s=>{legacy=s.docs.map(d=>({id:d.id,...d.data()})); if(screen==="home")render();});
   render();
 }
 
+$("meBtn").onclick=crewSheet;
 $("langBtn").onclick=()=>{
   const o=sheet(`<div class="sheet-t">${ic("globe")} ${t("lang")}</div><div class="langs" style="display:flex;flex-direction:column;gap:8px">${CODES.map(c=>`<button class="sbtn" data-l="${c}" aria-pressed="${c===L}"><span>${LANGS[c].name}</span><span class="muted">${c.toUpperCase()}</span></button>`).join("")}</div>`);
   o.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem("halo_lang",L)}catch{};applyLang();o.remove();render();});
@@ -467,7 +520,7 @@ async function loadSpotPhotos(){
     if(screen==="event"&&tab==="where") render(); if(!ev) return; }
 }
 function src(pid,n){const p=photoCache[pid+":"+n];return p&&!p.missing?p.src:""}
-function allItems(){const a=[];posts.forEach(p=>(p.data?.items||[]).forEach((it,idx)=>a.push({...it,pid:p.id,idx,ts:p.ts,by:p.by||""})));return a}
+function allItems(){const a=[];posts.forEach(p=>(p.data?.items||[]).forEach((it,idx)=>a.push({...it,pid:p.id,idx,ts:p.ts,by:p.by||"",byId:p.byId||""})));return a}
 function itText(it){return tx(it.tx,it.text)}
 function itemRow(it){
   const key=it.pid+":"+it.idx;
@@ -481,7 +534,7 @@ function itemRow(it){
     ${first?(u?`<img class="it-ph" src="${u}" data-zoom="${key}" alt="">`:`<span class="it-ph"></span>`):""}
     <div class="it-b" data-open="${key}"><span class="chip ${it.status}">${dot(it.status)}${t("st_"+it.status)}${it.area?" · "+esc(area(it.area)):""}</span>
       <p class="it-t">${itText(it)?esc(itText(it)):`<span class="muted">${t("whatsWrong")}</span>`}</p>
-      <div class="it-f"><span class="it-m">${it.by?esc(it.by)+" · ":""}${when(it.ts)}</span>${it.status!=="ready"?`<button class="fix" data-done="${key}">${ic("check")}${t("fixed")}</button>`:""}</div></div>
+      <div class="it-f"><span class="it-m">${who(it.byId,it.by)}<span>${when(it.ts)}</span>${it.status==="ready"&&it.doneBy?`<span class="fxb">${ic("check")}${t("fixedBy")} ${who(it.doneById,it.doneBy)}</span>`:""}</span>${it.status!=="ready"?`<button class="fix" data-done="${key}">${ic("check")}${t("fixed")}</button>`:""}</div></div>
   </div>`;
 }
 function eventView(){
@@ -491,7 +544,7 @@ function eventView(){
   const head=posts[0]?.data?tx(posts[0].data.hx,posts[0].data.headline):"";
   view.innerHTML=`
     <div class="evh">${dateBox(evDate(ev))}<div><h1>${esc(ev.name)}</h1><div class="sub">${dayLabel(evDate(ev))}</div></div></div>
-    <div class="sub upd">${posts[0]?`${t("updated")}: ${when(posts[0].ts)}${posts[0].by?" · "+esc(posts[0].by):""}`:t("noUpd")}</div>
+    <div class="sub upd">${posts[0]?`${t("updated")}: ${when(posts[0].ts)}${posts[0].by?" · "+who(posts[0].byId,posts[0].by):""}`:t("noUpd")}</div>
     <div class="counts">${[["urgent",U.length],["open",O.length],["ready",R.length]].map(([k,n])=>`<div class="cnt ${k}${n?" has":""}"><b>${n}</b><span>${dot(k)}${t("n_"+k)}</span></div>`).join("")}</div>
     ${head?`<p class="headline">${esc(head)}</p>`:""}
     <div class="tabs" role="tablist"><button role="tab" aria-selected="${tab==="status"}" data-tab="status">${ic("list")}${t("tabStatus")}</button><button role="tab" aria-selected="${tab==="where"}" data-tab="where">${ic("pin")}${t("tabWhere")} <em>${spots.length||""}</em></button></div>
@@ -508,7 +561,7 @@ function eventView(){
     ${O.length?`<div class="sec open">${dot("open")}${t("sec_open")} <span class="n">${O.length}</span></div>${O.map(itemRow).join("")}`:""}
     ${!all.length?`<div class="empty" style="margin-top:18px">${t("nothing")}</div>`:""}
     ${R.length?`<button class="ghost togdone" id="toggleDone">${dot("ready")} ${showDone?t("hideDone"):t("showDone")} (${R.length})</button>${showDone?R.map(itemRow).join(""):""}`:""}
-    ${posts.length?`<details class="hist"><summary class="muted">${t("updates")} (${posts.length})</summary>${posts.map(p=>`<div class="hrow"><span>${when(p.ts)}${p.by?" · "+esc(p.by):""} · ${(p.data?.items||[]).length} ${t("items")}</span><button class="ghost" data-delpost="${esc(p.id)}">${t("del")}</button></div>`).join("")}<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost" id="rename">${t("rename")}</button><button class="ghost" id="redate">${t("changeDate")}</button><button class="ghost" id="copyAll">${ic("copy")} ${t("copy")}</button></div></details>`:""}`;
+    ${posts.length?`<details class="hist"><summary class="muted">${t("updates")} (${posts.length})</summary>${posts.map(p=>`<div class="hrow"><span>${who(p.byId,p.by)} ${when(p.ts)} · ${(p.data?.items||[]).length} ${t("items")}</span><button class="ghost" data-delpost="${esc(p.id)}">${t("del")}</button></div>`).join("")}<div style="display:flex;gap:8px;margin-top:10px"><button class="ghost" id="rename">${t("rename")}</button><button class="ghost" id="redate">${t("changeDate")}</button><button class="ghost" id="copyAll">${ic("copy")} ${t("copy")}</button></div></details>`:""}`;
   $("walk")&&($("walk").onclick=()=>stories(openList));
   $("copyAll")&&($("copyAll").onclick=()=>copyText(eventText()));
   $("toggleDone")&&($("toggleDone").onclick=()=>{showDone=!showDone;render()});
@@ -538,7 +591,7 @@ function whereTab(){
   const rooms=[...new Set(list.map(s=>s.room||"—"))];
   tb.innerHTML=`<div class="search">${ic("search")}<input type="search" id="q" placeholder="${esc(t("search"))}" value="${esc(q)}" aria-label="${esc(t("search"))}"></div>
     ${!spots.length?`<div class="empty" style="margin-top:16px">${t("noSpots")}</div>`:!list.length?`<div class="empty" style="margin-top:16px">${t("noFound")}</div>`:""}
-    ${rooms.map(r=>{const rs=list.filter(s=>(s.room||"—")===r);return `<div class="room">${ic("door")}${esc(r)} <span class="n">${rs.length}</span></div>${rs.map(s=>`<button class="sp-it" data-spot="${esc(s.id)}">${spotPhoto[s.id]?`<img src="${spotPhoto[s.id]}" alt="">`:`<i></i>`}<span><b>${hi(spotText(s,"item"))}</b>${s.note?`<small>${hi(spotText(s,"note"))}</small>`:""}<span class="m">${s.by?esc(s.by)+" · ":""}${when(s.ts)}</span></span></button>`).join("")}`}).join("")}`;
+    ${rooms.map(r=>{const rs=list.filter(s=>(s.room||"—")===r);return `<div class="room">${ic("door")}${esc(r)} <span class="n">${rs.length}</span></div>${rs.map(s=>`<button class="sp-it" data-spot="${esc(s.id)}">${spotPhoto[s.id]?`<img src="${spotPhoto[s.id]}" alt="">`:`<i></i>`}<span><b>${hi(spotText(s,"item"))}</b>${s.note?`<small>${hi(spotText(s,"note"))}</small>`:""}<span class="m">${who(s.byId,s.by)}${when(s.ts)}</span></span></button>`).join("")}`}).join("")}`;
   const qi=$("q"); qi.oninput=()=>{q=qi.value;const pos=qi.selectionStart;whereTab();const n=$("q");n.focus();try{n.setSelectionRange(pos,pos)}catch{}};
   tb.querySelectorAll("[data-spot]").forEach(b=>b.onclick=()=>spotSheet(spots.find(s=>s.id===b.dataset.spot)));
 }
@@ -548,7 +601,7 @@ function spotSheet(s){ if(!s) return;
     <div class="room" style="margin:0">${ic("door")}${esc(s.room||"—")}</div>
     ${s.note?`<p style="margin:0;font-size:18px">${esc(spotText(s,"note"))}</p>`:""}
     ${s.geo?`<a class="sbtn" style="text-decoration:none;background:var(--panel2);color:var(--text)" href="https://www.google.com/maps/search/?api=1&query=${+s.geo.lat},${+s.geo.lng}" target="_blank" rel="noopener">${ic("pin")}${t("openMap")} · ±${Math.round(s.geo.acc)} m</a>`:""}
-    <p class="muted" style="margin:0">${s.by?esc(s.by)+" · ":""}${when(s.ts)}</p>
+    <p class="muted who-l" style="margin:0">${who(s.byId,s.by)}${when(s.ts)}</p>
     <button class="sbtn ghost" data-a="del">${t("del")}</button><button class="sbtn" data-a="x">${t("close")}</button>`);
   o.querySelector(".big")&&(o.querySelector(".big").onclick=()=>zoom([u],0));
   o.querySelector('[data-a="x"]').onclick=()=>o.remove();
@@ -591,7 +644,7 @@ Return ONLY JSON: {"item":{"en":"","es":"","he":"","ru":"","ka":""},"note":{"en"
   try{ progress=t("saving"); render();
     const ref=db.collection("events/"+ev.id+"/spots").doc();
     if(sdraft.photo){ await db.doc(`events/${ev.id}/spotphotos/${ref.id}`).set({src:sdraft.photo.url}); spotPhoto[ref.id]=sdraft.photo.url; }
-    await ref.set({item,room,note,itemx,notex,hasPhoto:!!sdraft.photo,geo:sdraft.geo||null,by:myName(),ts:Date.now()});
+    await ref.set({item,room,note,itemx,notex,hasPhoto:!!sdraft.photo,geo:sdraft.geo||null,by:myName(),byId:me?.id||"",ts:Date.now()});
     busy=false; sdraft=null; screen="event"; tab="where"; render(); toast(t("save")+" ✓");
   }catch(e){ busy=false; toast(t("notSaved")); render(); }
 }
@@ -612,7 +665,7 @@ function stories(list){
       <div class="st-top"><div class="bars">${list.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div>
       <div class="st-row"><span>${i+1} / ${list.length} · ${esc(ev.name)}</span><button class="st-x" aria-label="${t("close")}">${ic("x")}</button></div></div>
       <div class="st-tap"><button aria-label="Previous" data-a="p"></button><button aria-label="${t("next")}" data-a="n"></button></div>
-      <div class="st-body"><span class="chip ${it.status}">${t("st_"+it.status)}${it.area?" · "+esc(area(it.area)):""}</span><h2>${esc(itText(it)||t("whatsWrong"))}</h2><p>${it.by?esc(it.by)+" · ":""}${when(it.ts)}</p></div>
+      <div class="st-body"><span class="chip ${it.status}">${t("st_"+it.status)}${it.area?" · "+esc(area(it.area)):""}</span><h2>${esc(itText(it)||t("whatsWrong"))}</h2><p class="who-l">${who(it.byId,it.by)}${when(it.ts)}</p></div>
       <div class="st-acts"><button class="nx" data-a="n">${t("next")} ${ic("arrow","flip")}</button><button class="fx" data-a="f">${ic("check")}${t("fixed")}</button></div>`;
     z.querySelector(".st-x").onclick=close;
     z.querySelector('.st-tap [data-a="p"]').onclick=()=>go(-1);
@@ -669,7 +722,7 @@ function doneSheet(pid,idx){
     try{ const ph=await shrink(f); const p=posts.find(x=>x.id===pid); if(!p) return;
       const n=(p.photoCount||0)+1; const doc={src:ph.url,n,t:Date.now(),caption:"Fixed",after:true};
       await db.doc(`events/${ev.id}/posts/${pid}/photos/${pad(n)}`).set(doc); photoCache[pid+":"+n]=doc;
-      const d=clone(p.data); d.items[idx].status="ready"; d.items[idx].photos=[...(d.items[idx].photos||[]),n];
+      const d=clone(p.data); d.items[idx].status="ready"; Object.assign(d.items[idx],{doneBy:myName(),doneById:me?.id||"",doneTs:Date.now()}); d.items[idx].photos=[...(d.items[idx].photos||[]),n];
       p.data=d; p.photoCount=n; render();
       await db.doc(`events/${ev.id}/posts/${pid}`).update({data:d,photoCount:n}); toast(t("markedDone"));
     }catch{toast(t("notSaved"))} };
@@ -694,7 +747,7 @@ function markup(i){
   z.querySelector('[data-a="ok"]').onclick=async()=>{ if(strokes.length){ if(!ph.orig) ph.orig=ph.url; const r=await toJpeg(cv,cv.width,cv.height); ph.url=r.url; ph.blob=r.blob; ph.marked=true; } close(); render(); };
 }
 async function patchItem(pid,idx,ch,msg,quiet){
-  const p=posts.find(x=>x.id===pid); if(!p) return; const d=clone(p.data); Object.assign(d.items[idx],ch);
+  const p=posts.find(x=>x.id===pid); if(!p) return; const d=clone(p.data); if(ch.status==="ready"&&d.items[idx].status!=="ready")ch={...ch,doneBy:myName(),doneById:me?.id||"",doneTs:Date.now()}; Object.assign(d.items[idx],ch);
   p.data=d; if(!quiet) render();
   try{await db.doc(`events/${ev.id}/posts/${pid}`).update({data:d});toast(msg)}catch{toast(t("notSaved"))}
 }
@@ -727,7 +780,6 @@ function compose(){
   if(busy){ view.innerHTML=`<div class="busy"><div class="spin"></div><div id="prog">${esc(progress)}</div><p class="muted">${t("keepOpen")}</p></div>`; return; }
   const n=draft.photos.length;
   view.innerHTML=`<h1>${t("add")}</h1><div class="sub">${esc(ev.name)}</div>
-    ${myName()?"":`<input type="text" id="me" placeholder="${esc(t("yourName"))}" style="margin-top:14px" aria-label="${esc(t("yourName"))}">`}
     <label class="snap">${ic("camera")}${n?t("snapMore"):t("snap")}<small>${n?`${n} ${t("photos")}`:t("snapSub")}</small><input type="file" id="cam" accept="image/*" capture="environment"></label>
     <div class="alt"><label>${t("gallery")}<input type="file" id="pics" accept="image/*" multiple></label><span>·</span><label>${t("video")}<input type="file" id="vid" accept="video/*"></label></div>
     ${n?`<p class="hint ${vision?"":"warn"}">${vision?t("hint"):t("hintNo")}</p>`:""}
@@ -871,7 +923,7 @@ Return ONLY JSON:
       const ph={src:P[i].url,n:i+1,t:P[i].t||null,caption:P[i].note.trim()?"":(caps[i+1]||"")};
       await ref.collection("photos").doc(pad(i+1)).set(ph); photoCache[ref.id+":"+(i+1)]=ph;
     }
-    await ref.set({notes:text,data,ts:now,photoCount:P.length,by:myName(),lang:L});
+    await ref.set({notes:text,data,ts:now,photoCount:P.length,by:myName(),byId:me?.id||"",lang:L});
     await db.doc("events/"+ev.id).update({updatedAt:now,posts:(ev.posts||0)+1}).catch(()=>{});
     busy=false; draft=null; screen="event"; tab="status"; render(); window.scrollTo(0,0); toast(t("posted"));
   }catch(e){ busy=false; toast(e.code==="quota_exceeded"?"Out of space. Delete old events.":t("notSaved")); render(); }
